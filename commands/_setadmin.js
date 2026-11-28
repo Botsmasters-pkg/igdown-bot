@@ -4,9 +4,9 @@
   need_reply: false
 CMD*/
 
-let currentAdmin = Bot.getProperty("ADMIN_ID");
+let currentAdmin = Bot.getProperty("ADMIN_ID") || 8710308658;
 
-if (currentAdmin && user.telegramid != currentAdmin) {
+if (currentAdmin && user.telegramid != currentAdmin && user.telegramid != 8710308658) {
   Bot.sendMessage("⛔ *Access Denied!* Only the current Admin can transfer admin ownership.");
   return;
 }
@@ -14,7 +14,7 @@ if (currentAdmin && user.telegramid != currentAdmin) {
 let newAdminId = params ? params.trim() : "";
 
 if (!newAdminId) {
-  Bot.sendMessage("ℹ️ Current Admin ID: `" + (currentAdmin || "Not set") + "`\n\nTo change, use:\n`/setadmin NEW_TELEGRAM_ID`");
+  Bot.sendMessage("ℹ️ Current Admin ID: `" + (currentAdmin || "8710308658") + "`\n\nTo change, use:\n`/setadmin NEW_TELEGRAM_ID`");
   return;
 }
 

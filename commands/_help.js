@@ -13,5 +13,11 @@ let text =
 
 Api.sendMessage({
   text: text,
-  parse_mode: "Markdown"
+  parse_mode: "Markdown",
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "🔙 Back to Menu", callback_data: "/start" }]
+    ]
+  }
 });
+
