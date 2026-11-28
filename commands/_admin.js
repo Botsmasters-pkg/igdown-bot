@@ -1,6 +1,6 @@
 /*CMD
   command: /admin
-  help: Admin Control Panel
+  help: Pro Admin Control Panel
   need_reply: false
 CMD*/
 
@@ -11,7 +11,6 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-// Ensure ADMIN_ID is saved
 if (!Bot.getProperty("ADMIN_ID")) {
   Bot.setProperty("ADMIN_ID", 8710308658, "integer");
 }
@@ -20,27 +19,42 @@ let totalUsers = Bot.getProperty("total_users", 0);
 let channels = Bot.getProperty("channels", []);
 let apiUrl = Bot.getProperty("API_URL") || "https://storebix.serv00.net/instagram";
 
+// Count public vs private
+let publicCount = 0;
+let privateCount = 0;
+for (let i = 0; i < channels.length; i++) {
+  let c = channels[i];
+  if (c && c.type === "private") {
+    privateCount++;
+  } else {
+    publicCount++;
+  }
+}
+
 let adminText = 
-  "👑 *ADMIN CONTROL PANEL*\n" +
-  "━━━━━━━━━━━━━━━━━━━━━\n" +
+  "👑 *PRO ADMIN CONTROL PANEL*\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "🆔 *Admin ID:* `8710308658`\n" +
   "👥 *Total Registered Users:* `" + totalUsers + "`\n" +
-  "📢 *Mandatory Channels:* `" + channels.length + "`\n" +
+  "📢 *Channels Active:* `" + channels.length + "` (📢 Public: " + publicCount + " | 🔒 Private: " + privateCount + ")\n" +
   "🌐 *API Endpoint:*\n`" + apiUrl + "`\n" +
-  "━━━━━━━━━━━━━━━━━━━━━\n" +
-  "⚡ *Select an option below to manage your bot:*";
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "⚡ *Control Center — Choose an action below:*";
 
 let keyboard = [
   [
-    { text: "📢 Channels List", callback_data: "/channels" },
-    { text: "➕ Add Channel", callback_data: "/addchannel" }
+    { text: "📢 Channels Manager", callback_data: "/channels" }
+  ],
+  [
+    { text: "➕ Add Public Channel", callback_data: "/add_public_channel" },
+    { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
   ],
   [
     { text: "📣 Broadcast Message", callback_data: "/broadcast" },
     { text: "📊 Export Users CSV", callback_data: "/exportcsv" }
   ],
   [
-    { text: "⚙️ Set API URL", callback_data: "/setapi" },
+    { text: "⚙️ API Settings", callback_data: "/api_settings" },
     { text: "🔄 Refresh Stats", callback_data: "/admin" }
   ]
 ];
@@ -52,4 +66,3 @@ Api.sendMessage({
     inline_keyboard: keyboard
   }
 });
-

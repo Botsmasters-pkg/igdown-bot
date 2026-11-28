@@ -1,6 +1,6 @@
 /*CMD
   command: /delchannel
-  help: Remove a mandatory channel
+  help: Delete channel by index or name
   need_reply: false
 CMD*/
 
@@ -10,22 +10,52 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-let channel = params ? params.trim() : "";
+let target = (params || "").trim();
 
-if (!channel) {
-  Bot.sendMessage("❌ Please specify the channel to remove.\n\n*Usage:*\n`/delchannel @channel_username`");
+let rawChannels = Bot.getProperty("channels", []);
+
+if (!target) {
+  Bot.sendMessage("❌ Please specify the channel index or name to remove.");
+  Bot.run({ command: "/channels" });
   return;
 }
 
-let channels = Bot.getProperty("channels", []);
-let index = channels.indexOf(channel);
+let removedName = "";
+let asIndex = parseInt(target);
 
-if (index === -1) {
-  Bot.sendMessage("❌ Channel `" + channel + "` was not found in the list.");
-  return;
+if (!isNaN(asIndex) && asIndex >= 0 && asIndex < rawChannels.length) {
+  let item = rawChannels[asIndex];
+  removedName = typeof item === "string" ? item : (item.name || "Channel");
+  rawChannels.splice(asIndex, 1);
+} else {
+  let foundIdx = -1;
+  for (let i = 0; i < rawChannels.length; i++) {
+    let c = rawChannels[i];
+    let cName = typeof c === "string" ? c : c.name;
+    if (cName.toLowerCase() === target.toLowerCase()) {
+      foundIdx = i;
+      removedName = cName;
+      break;
+    }
+  }
+  if (foundIdx !== -1) {
+    rawChannels.splice(foundIdx, 1);
+  } else {
+    Bot.sendMessage("❌ Channel `" + target + "` not found.");
+    Bot.run({ command: "/channels" });
+    return;
+  }
 }
 
-channels.splice(index, 1);
-Bot.setProperty("channels", channels, "json");
+Bot.setProperty("channels", rawChannels, "json");
 
-Bot.sendMessage("🗑️ *Channel Removed!*\n\nChannel `" + channel + "` has been removed from mandatory channels.");
+Api.sendMessage({
+  text: "🗑️ *Channel Deleted Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\nRemoved: `" + removedName + "`",
+  parse_mode: "Markdown",
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "📢 View Channels List", callback_data: "/channels" }],
+      [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+    ]
+  }
+});

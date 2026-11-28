@@ -13,7 +13,15 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
 let users = Bot.getProperty("users_list", []);
 
 if (!users || users.length === 0) {
-  Bot.sendMessage("ℹ️ No users registered in the database yet.");
+  Api.sendMessage({
+    text: "ℹ️ *No users registered in database yet.*",
+    parse_mode: "Markdown",
+    reply_markup: {
+      inline_keyboard: [
+        [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+      ]
+    }
+  });
   return;
 }
 
@@ -31,7 +39,7 @@ let fullCsv = csvHeader + csvRows;
 
 let summary = 
   "📊 *USER DATABASE CSV EXPORT*\n" +
-  "━━━━━━━━━━━━━━━━━━━━━\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "👥 *Total Exported Records:* `" + users.length + "`\n" +
   "📅 *Generated On:* `" + new Date().toISOString() + "`\n\n" +
   "```csv\n" + fullCsv.slice(0, 3000) + "\n```";
@@ -42,5 +50,11 @@ if (fullCsv.length > 3000) {
 
 Api.sendMessage({
   text: summary,
-  parse_mode: "Markdown"
+  parse_mode: "Markdown",
+  reply_markup: {
+    inline_keyboard: [
+      [{ text: "🔄 Refresh CSV", callback_data: "/exportcsv" }],
+      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
+    ]
+  }
 });

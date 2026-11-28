@@ -31,23 +31,29 @@ if (!isInstagram) {
 let match = text.match(/https?:\/\/(www\.)?instagram\.com\/[^\s]+/i);
 let targetUrl = match ? match[0] : text;
 
-// Check mandatory channels
-let channels = Bot.getProperty("channels", []);
+// Check mandatory channels (both public & private)
+let rawChannels = Bot.getProperty("channels", []);
 let isJoined = User.getProperty("channel_verified", false);
 
-if (channels && channels.length > 0 && !isJoined) {
+if (rawChannels && rawChannels.length > 0 && !isJoined) {
   let keyboard = [];
-  for (let i = 0; i < channels.length; i++) {
-    let ch = channels[i];
-    let chClean = ch.replace("@", "");
-    keyboard.push([{ text: "📢 Join " + ch, url: "https://t.me/" + chClean }]);
+  
+  for (let i = 0; i < rawChannels.length; i++) {
+    let ch = rawChannels[i];
+    let chType = ch.type || "public";
+    let chName = typeof ch === "string" ? ch : ch.name;
+    let chLink = ch.link || ("https://t.me/" + chName.replace("@", ""));
+    let icon = chType === "private" ? "🔒" : "📢";
+
+    keyboard.push([{ text: icon + " Join " + chName, url: chLink }]);
   }
+
   // Store pending link
   User.setProperty("pending_link", targetUrl, "string");
   keyboard.push([{ text: "✅ I Have Joined / Continue", callback_data: "/verify_join" }]);
 
   Api.sendMessage({
-    text: "⚠️ *Mandatory Channel Subscription*\n\nTo download media from this bot, please join our official channel(s) first:\n\nOnce joined, tap *I Have Joined* below!",
+    text: "⚠️ *Mandatory Channel Subscription*\n━━━━━━━━━━━━━━━━━━━━━━━━━\nTo download media from this bot, please join our official channel(s) first:\n\nOnce you join, tap *I Have Joined* below!",
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: keyboard

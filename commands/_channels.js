@@ -1,6 +1,6 @@
 /*CMD
   command: /channels
-  help: Manage mandatory channels
+  help: Manage public and private mandatory channels
   need_reply: false
 CMD*/
 
@@ -10,35 +10,71 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-let channels = Bot.getProperty("channels", []);
+let rawChannels = Bot.getProperty("channels", []);
+let channels = [];
+
+// Normalize channels
+for (let i = 0; i < rawChannels.length; i++) {
+  let item = rawChannels[i];
+  if (typeof item === "string") {
+    let clean = item.replace("@", "");
+    channels.push({
+      type: "public",
+      name: item.startsWith("@") ? item : "@" + item,
+      link: "https://t.me/" + clean
+    });
+  } else if (item && typeof item === "object") {
+    channels.push(item);
+  }
+}
 
 if (channels.length === 0) {
   Api.sendMessage({
-    text: "📢 *Channel Management*\n\n❌ No channels are currently added.\n\nTo add a channel, use:\n`/addchannel @channel_username`",
+    text: "📢 *CHANNELS MANAGER*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n❌ *No mandatory channels added yet.*\n\nUsers can download media directly without joining any channel.\nAdd a channel below to enable force-join protection!",
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: [
-        [{ text: "➕ Add Channel", callback_data: "/addchannel" }],
-        [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+        [
+          { text: "➕ Add Public Channel", callback_data: "/add_public_channel" },
+          { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
+        ],
+        [
+          { text: "🔙 Back to Admin", callback_data: "/admin" }
+        ]
       ]
     }
   });
   return;
 }
 
-let text = "📢 *Connected Mandatory Channels (" + channels.length + "):*\n\n";
+let text = "📢 *CHANNELS MANAGER*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+           "Total Active Channels: *" + channels.length + "*\n\n";
+
 let buttons = [];
 
 for (let i = 0; i < channels.length; i++) {
   let ch = channels[i];
-  text += (i + 1) + ". `" + ch + "`\n";
+  let icon = ch.type === "private" ? "🔒" : "📢";
+  let badge = ch.type === "private" ? "*(Private)*" : "*(Public)*";
+  
+  text += (i + 1) + ". " + icon + " *" + ch.name + "* " + badge + "\n";
+  text += "   🔗 `" + ch.link + "`\n\n";
+
   buttons.push([
-    { text: "❌ Remove " + ch, callback_data: "/delchannel " + ch }
+    { text: "❌ Delete " + icon + " " + ch.name, callback_data: "/delchannel " + i }
   ]);
 }
 
-text += "\nTo add more, send: `/addchannel @username`";
-buttons.push([{ text: "🔙 Back to Admin", callback_data: "/admin" }]);
+buttons.push([
+  { text: "➕ Add Public", callback_data: "/add_public_channel" },
+  { text: "🔒 Add Private", callback_data: "/add_private_channel" }
+]);
+
+buttons.push([
+  { text: "🔙 Back to Admin Panel", callback_data: "/admin" }
+]);
+
+text += "━━━━━━━━━━━━━━━━━━━━━━━━━\n👇 *Tap any channel below to delete it:*";
 
 Api.sendMessage({
   text: text,

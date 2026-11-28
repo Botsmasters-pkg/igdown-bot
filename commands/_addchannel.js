@@ -1,6 +1,6 @@
 /*CMD
   command: /addchannel
-  help: Add a mandatory channel
+  help: Channel type selection menu
   need_reply: false
 CMD*/
 
@@ -10,30 +10,28 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-let channel = params ? params.trim() : "";
+let text = 
+  "➕ *ADD MANDATORY CHANNEL*\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "What type of channel do you want to add?\n\n" +
+  "• 📢 *Public Channel:* Uses public `@username`.\n" +
+  "• 🔒 *Private Channel:* Uses custom Title and Invite Link.\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "👇 *Select an option:*";
 
-if (!channel) {
-  Bot.sendMessage(
-    "📢 *Add Channel:*\n\n" +
-    "Please specify the channel username with `@`.\n\n" +
-    "*Usage:*\n`/addchannel @mychannel`"
-  );
-  return;
-}
-
-if (!channel.startsWith("@") && !channel.startsWith("-100")) {
-  Bot.sendMessage("❌ Channel username must start with `@` (e.g. `@mychannel`).");
-  return;
-}
-
-let channels = Bot.getProperty("channels", []);
-
-if (channels.indexOf(channel) !== -1) {
-  Bot.sendMessage("⚠️ Channel `" + channel + "` is already in the list!");
-  return;
-}
-
-channels.push(channel);
-Bot.setProperty("channels", channels, "json");
-
-Bot.sendMessage("✅ *Channel Added Successfully!*\n\nChannel: `" + channel + "`\nUsers must join this channel before downloading media.");
+Api.sendMessage({
+  text: text,
+  parse_mode: "Markdown",
+  reply_markup: {
+    inline_keyboard: [
+      [
+        { text: "📢 Add Public Channel", callback_data: "/add_public_channel" },
+        { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
+      ],
+      [
+        { text: "🔙 Back to Channels", callback_data: "/channels" },
+        { text: "👑 Admin Panel", callback_data: "/admin" }
+      ]
+    ]
+  }
+});
