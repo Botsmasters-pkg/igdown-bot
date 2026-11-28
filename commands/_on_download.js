@@ -1,6 +1,6 @@
 /*CMD
   command: _on_download
-  help: Handle download API response
+  help: Handle custom API download response
   need_reply: false
 CMD*/
 
@@ -13,7 +13,18 @@ var data;
 try {
   data = JSON.parse(content);
 } catch (e) {
-  Bot.sendMessage("❌ Failed to parse server response.");
+  // If HTML returned, try extracting mp4 link directly
+  let mp4Match = (content || "").match(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/i);
+  if (mp4Match) {
+    Api.sendVideo({
+      video: mp4Match[0],
+      caption: "🎬 *Downloaded Successfully!*\n\nSend another link anytime.",
+      parse_mode: "Markdown",
+      supports_streaming: true
+    });
+    return;
+  }
+  Bot.sendMessage("❌ Download server is busy or returned invalid response. Please try again in a few moments.");
   return;
 }
 
@@ -56,4 +67,4 @@ if (imageUrl) {
   return;
 }
 
-Bot.sendMessage("❌ No downloadable media found in this post.");
+Bot.sendMessage("❌ No downloadable media found in this Instagram link.");

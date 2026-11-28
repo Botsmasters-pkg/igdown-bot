@@ -23,7 +23,7 @@ let isInstagram =
   text.indexOf("instagram.com/share/") !== -1;
 
 if (!isInstagram) {
-  Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/DgC2mm_tg5G/`");
+  Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/Dd_qQeuJpcU/`");
   return;
 }
 
@@ -48,7 +48,6 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
     keyboard.push([{ text: icon + " Join " + chName, url: chLink }]);
   }
 
-  // Store pending link
   User.setProperty("pending_link", targetUrl, "string");
   keyboard.push([{ text: "✅ I Have Joined / Continue", callback_data: "/verify_join" }]);
 
@@ -64,11 +63,24 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
 
 Bot.sendMessage("⏳ *Downloading media... Please wait!*");
 
-let baseApi = Bot.getProperty("API_URL") || "https://storebix.serv00.net/instagram";
-let endpoint = baseApi + (baseApi.indexOf("?") === -1 ? "?url=" : "&url=") + encodeURIComponent(targetUrl);
+let customApi = Bot.getProperty("API_URL");
 
-HTTP.get({
-  url: endpoint,
-  success: "_on_download",
-  error: "_on_error"
-});
+if (customApi) {
+  let endpoint = customApi + (customApi.indexOf("?") === -1 ? "?url=" : "&url=") + encodeURIComponent(targetUrl);
+  HTTP.get({
+    url: endpoint,
+    success: "_on_download",
+    error: "_on_error"
+  });
+} else {
+  // Built-in high-speed native download engine
+  User.setProperty("target_ig_url", targetUrl, "string");
+  HTTP.get({
+    url: "https://saveinsta.to/en/video",
+    headers: {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    },
+    success: "_saveinsta_token",
+    error: "_on_error"
+  });
+}
