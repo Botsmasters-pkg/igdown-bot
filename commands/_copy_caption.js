@@ -17,23 +17,32 @@ function escapeHtml(str) {
 let caption = User.getProperty("last_caption");
 
 if (!caption || caption.trim() === "") {
-  caption = "No description or caption was provided for this post.";
+  Bot.sendMessage("ℹ️ <b>No caption found for this post.</b>", { parse_mode: "HTML" });
+  return;
 }
 
-let botUsername = (bot && bot.name) ? bot.name.replace(/^@/, "") : "InstagramDownloaderBot";
-let shareText = encodeURIComponent("🔥 Fast & Free Instagram Reels Downloader Bot! Try it here:");
-let shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + botUsername) + "&text=" + shareText;
+let lastVideo = User.getProperty("last_video_url");
+let lastPhoto = User.getProperty("last_photo_url");
+let mediaUrl = lastVideo || lastPhoto;
 
-Api.sendMessage({
+let keyboard = [];
+if (mediaUrl) {
+  let shareText = lastVideo ? "🎬 Watch this video:" : "📸 View this photo:";
+  let shareMediaUrl = "https://t.me/share/url?url=" + encodeURIComponent(mediaUrl) + "&text=" + encodeURIComponent(shareText);
+  keyboard.push([{ text: lastVideo ? "📤 Share Video" : "📤 Share Photo", url: shareMediaUrl, style: "success" }]);
+}
+
+let params = {
   text: 
     "📋 <b>REEL / POST CAPTION</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━━\n\n" +
     "<code>" + escapeHtml(caption) + "</code>\n\n" +
-    "💡 <i>Tap on the box above to copy instantly!</i>",
-  parse_mode: "HTML",
-  reply_markup: {
-    inline_keyboard: [
-      [{ text: "📲 Share Bot with Friends", url: shareUrl, style: "success" }]
-    ]
-  }
-});
+    "💡 <i>Tap on the text above to copy instantly!</i>",
+  parse_mode: "HTML"
+};
+
+if (keyboard.length > 0) {
+  params.reply_markup = { inline_keyboard: keyboard };
+}
+
+Api.sendMessage(params);

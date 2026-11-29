@@ -54,7 +54,6 @@ if (data.error) {
 
 var videoUrl = null;
 var photoUrl = null;
-var audioUrl = null;
 var reelCaption = null;
 
 // Case 1: Custom API format { video: "...", image: "...", caption: "..." }
@@ -63,9 +62,6 @@ if (data.video || (data.data && typeof data.data === "object" && data.data.video
 }
 if (data.image || (data.data && typeof data.data === "object" && data.data.image)) {
   photoUrl = data.image || data.data.image;
-}
-if (data.audio || (data.data && typeof data.data === "object" && data.data.audio)) {
-  audioUrl = data.audio || data.data.audio;
 }
 if (data.caption || data.title || data.description) {
   reelCaption = data.caption || data.title || data.description;
@@ -140,7 +136,6 @@ if (typeof data.data === "string") {
   if (!videoUrl) videoUrl = extractLinkFromHtml(data.data, "Download Video");
   if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Photo");
   if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Thumbnail");
-  if (!audioUrl) audioUrl = extractLinkFromHtml(data.data, "Audio") || extractLinkFromHtml(data.data, "Download MP3") || extractLinkFromHtml(data.data, "Download Audio");
   if (!reelCaption) reelCaption = extractCaptionFromHtml(data.data);
 
   if (!videoUrl && !photoUrl) {
@@ -161,47 +156,34 @@ if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
   }
 }
 
-// Store media info for user-interactive commands (/get_audio, /copy_caption)
+// Store media info for user-interactive commands (/copy_caption)
 if (user) {
   if (videoUrl) {
     User.setProperty("last_video_url", videoUrl, "string");
   }
-  if (audioUrl) {
-    User.setProperty("last_audio_url", audioUrl, "string");
-  } else if (videoUrl) {
-    User.setProperty("last_audio_url", videoUrl, "string");
+  if (photoUrl) {
+    User.setProperty("last_photo_url", photoUrl, "string");
   }
   if (reelCaption && reelCaption.trim().length > 0) {
     User.setProperty("last_caption", reelCaption.trim(), "string");
   } else {
-    User.setProperty("last_caption", "No description or caption was provided for this Instagram post.", "string");
+    User.setProperty("last_caption", "", "string");
   }
 }
 
-// Footer & Share configuration
+// Footer configuration
 var defaultFooter = "⚡ <b>Fast Instagram Downloader</b>";
 var customFooter = Bot.getProperty("caption_footer") || defaultFooter;
 
-var botUsername = (bot && bot.name) ? bot.name.replace(/^@/, "") : "InstagramDownloaderBot";
-var shareText = encodeURIComponent("🔥 Fast & Free Instagram Reels Downloader Bot! Try it here:");
-var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + botUsername) + "&text=" + shareText;
-
-var videoKeyboard = [
-  [{ text: "🎵 Download Audio (MP3)", callback_data: "/get_audio", style: "primary" }],
-  [
-    { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-    { text: "📲 Share Bot", url: shareUrl, style: "success" }
-  ]
-];
-
-var photoKeyboard = [
-  [
-    { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-    { text: "📲 Share Bot", url: shareUrl, style: "success" }
-  ]
-];
-
 if (videoUrl) {
+  var shareVideoUrl = "https://t.me/share/url?url=" + encodeURIComponent(videoUrl) + "&text=" + encodeURIComponent("🎬 Watch this video:");
+  var videoKeyboard = [
+    [
+      { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+      { text: "📤 Share Video", url: shareVideoUrl, style: "success" }
+    ]
+  ];
+
   try {
     Api.sendVideo({
       video: videoUrl,
@@ -216,10 +198,9 @@ if (videoUrl) {
   } catch (videoErr) {
     var fallbackKeyboard = [
       [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }],
-      [{ text: "🎵 Download Audio (MP3)", callback_data: "/get_audio", style: "primary" }],
       [
         { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-        { text: "📲 Share Bot", url: shareUrl, style: "success" }
+        { text: "📤 Share Video", url: shareVideoUrl, style: "success" }
       ]
     ];
 
@@ -235,6 +216,14 @@ if (videoUrl) {
 }
 
 if (photoUrl) {
+  var sharePhotoUrl = "https://t.me/share/url?url=" + encodeURIComponent(photoUrl) + "&text=" + encodeURIComponent("📸 View this photo:");
+  var photoKeyboard = [
+    [
+      { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+      { text: "📤 Share Photo", url: sharePhotoUrl, style: "success" }
+    ]
+  ];
+
   try {
     Api.sendPhoto({
       photo: photoUrl,
@@ -250,7 +239,7 @@ if (photoUrl) {
       [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }],
       [
         { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-        { text: "📲 Share Bot", url: shareUrl, style: "success" }
+        { text: "📤 Share Photo", url: sharePhotoUrl, style: "success" }
       ]
     ];
 

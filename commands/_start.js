@@ -32,28 +32,21 @@ let text =
   "• 📺 *IGTV / Videos*\n\n" +
   "👉 *Just paste and send the link here!*";
 
-let botUsername = (bot && bot.name) ? bot.name.replace(/^@/, "") : "InstagramDownloaderBot";
-let shareText = encodeURIComponent("🔥 Fast & Free Instagram Reels Downloader Bot! Try it here:");
-let shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + botUsername) + "&text=" + shareText;
-
-let buttons = [
-  [
-    { text: "📖 Help", callback_data: "/help", style: "primary" },
-    { text: "ℹ️ About", callback_data: "/about", style: "primary" }
-  ],
-  [
-    { text: "📲 Share with Friends", url: shareUrl, style: "success" }
-  ]
-];
+let buttons = [];
 
 if (isAdmin) {
   buttons.push([{ text: "👑 Pro Admin Panel", callback_data: "/admin", style: "success" }]);
 }
 
-Api.sendMessage({
+let params = {
   text: text,
-  parse_mode: "Markdown",
-  reply_markup: {
+  parse_mode: "Markdown"
+};
+
+if (buttons.length > 0) {
+  params.reply_markup = {
     inline_keyboard: buttons
-  }
-});
+  };
+}
+
+Api.sendMessage(params);
