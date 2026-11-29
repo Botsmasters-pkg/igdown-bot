@@ -28,14 +28,16 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 1. **📢 Public & Private Channels (Force Join):**
    * **Public Channels:** Add using `@username` (e.g. `@mychannel`).
    * **Private Channels:** Add using custom `Title | Invite_Link` (e.g. `VIP Movies | https://t.me/+AbCd123`).
-   * Dynamic inline keyboard with Join buttons + "✅ I Have Joined" verification button.
-2. **📣 Broadcast System (`/broadcast`):**
+   * **2x2 Grid Buttons:** Clean "Join" buttons neatly arranged in a 2-column grid.
+2. **💬 Customizable Error & Support Message (`/error_settings`):**
+   * Set your custom error/support text, Telegram username (e.g. `@Toxic`), or website link directly from the Admin Panel.
+3. **📣 Broadcast System (`/broadcast`):**
    * Background delivery to all bot users via `Bot.runAll`.
-3. **📊 Database CSV Export (`/exportcsv`):**
+4. **📊 Database CSV Export (`/exportcsv`):**
    * One-click export of registered users (`Telegram_ID`, `Full_Name`, `Username`, `Join_Date`).
-4. **⚙️ High-Speed Built-in Engine:**
+5. **⚙️ High-Speed Built-in Engine:**
    * Works natively inside Bots.Business using high-speed API engine.
-   * Direct download link button included on every video/photo.
+   * Clean video/photo delivery without unwanted button overlays.
    * Optional custom API support via `/setapi` if you ever want your own server.
 
 ---
@@ -55,6 +57,9 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 │   ├── _broadcast.js             # /broadcast (Interactive broadcast announcement)
 │   ├── _broadcast_item.js        # Background worker for broadcast delivery
 │   ├── _exportcsv.js             # /exportcsv (Export users as CSV)
+│   ├── _error_settings.js        # /error_settings (Custom error message configuration)
+│   ├── _set_error_msg.js         # /set_error_msg (Interactive error message changer)
+│   ├── _reset_error_msg.js       # /reset_error_msg (Reset error message to default)
 │   ├── _api_settings.js          # /api_settings (API management panel)
 │   ├── _setapi.js                # /setapi (Interactive API URL changer)
 │   ├── _resetapi.js              # /resetapi (Reset to built-in native engine)
@@ -64,9 +69,9 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 │   ├── _help.js                  # /help (User guide)
 │   ├── _about.js                 # /about (Bot info)
 │   ├── _verify_join.js           # /verify_join (Channel verification button handler)
-│   ├── fallback.js               # * (Instagram link detector & channel checker)
-│   ├── _on_download.js           # Built-in engine callback: sends video or photo to user
-│   └── _on_error.js              # Network error handler
+│   ├── fallback.js               # * (Instagram link detector & 2x2 channel checker)
+│   ├── _on_download.js           # Built-in engine callback: sends clean video or photo to user
+│   └── _on_error.js              # Network error handler with custom message
 ├── .gitignore
 ├── LICENSE
 └── README.md

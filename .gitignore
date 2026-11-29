@@ -2,5 +2,9 @@ node_modules/
 .env
 database.json
 *.log
+*.mp4
+*.jpg
+*.jpeg
+*.png
 .DS_Store
 Thumbs.db

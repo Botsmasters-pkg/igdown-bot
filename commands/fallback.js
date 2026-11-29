@@ -52,22 +52,31 @@ let isJoined = User.getProperty("channel_verified", false);
 
 if (rawChannels && rawChannels.length > 0 && !isJoined) {
   let keyboard = [];
-  
+  let row = [];
+
   for (let i = 0; i < rawChannels.length; i++) {
     let ch = rawChannels[i];
-    let chType = ch.type || "public";
     let chName = typeof ch === "string" ? ch : ch.name;
     let chLink = ch.link || ("https://t.me/" + chName.replace("@", ""));
-    let icon = chType === "private" ? "🔒" : "📢";
 
-    keyboard.push([{ text: icon + " Join " + chName, url: chLink }]);
+    // Button text is strictly 'Join' in 2x2 grid
+    row.push({ text: "Join", url: chLink });
+
+    if (row.length === 2) {
+      keyboard.push(row);
+      row = [];
+    }
+  }
+
+  if (row.length > 0) {
+    keyboard.push(row);
   }
 
   User.setProperty("pending_link", targetUrl, "string");
-  keyboard.push([{ text: "✅ I Have Joined / Continue", callback_data: "/verify_join" }]);
+  keyboard.push([{ text: "✅ Joined", callback_data: "/verify_join" }]);
 
   Api.sendMessage({
-    text: "⚠️ *Mandatory Channel Subscription*\n━━━━━━━━━━━━━━━━━━━━━━━━━\nTo download media from this bot, please join our official channel(s) first:\n\nOnce you join, tap *I Have Joined* below!",
+    text: "⚠️ *Mandatory Channel Subscription*\n━━━━━━━━━━━━━━━━━━━━━━━━━\nTo download media from this bot, please join our official channel(s) first:\n\nOnce you join, tap *Joined* below!",
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: keyboard

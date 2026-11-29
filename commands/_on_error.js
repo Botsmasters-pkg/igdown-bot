@@ -4,4 +4,7 @@
   need_reply: false
 CMD*/
 
-Bot.sendMessage("⚠️ *Download Failed!*\n\nServer could not be reached or post is private. Please try again.");
+let defaultErrorMsg = "⚠️ *Download Failed!*\n\nPlease try again later or contact support if the issue persists.";
+let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
+
+Bot.sendMessage(customError);

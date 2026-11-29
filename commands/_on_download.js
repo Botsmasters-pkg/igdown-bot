@@ -4,16 +4,19 @@
   need_reply: false
 CMD*/
 
+let defaultErrorMsg = "⚠️ *Download Failed!*\n\nPlease try again later or contact support if the issue persists.";
+let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
+
 if (typeof http_status !== "undefined" && http_status !== null) {
   var status = Number(http_status);
   if (status < 200 || status >= 300) {
-    Bot.sendMessage("❌ Instagram service returned error status: " + status + ". Please try again.");
+    Bot.sendMessage(customError);
     return;
   }
 }
 
 if (!content) {
-  Bot.sendMessage("❌ Empty response from Instagram server. Please try again.");
+  Bot.sendMessage(customError);
   return;
 }
 
@@ -21,7 +24,7 @@ var data;
 try {
   data = JSON.parse(content);
 } catch (e) {
-  Bot.sendMessage("❌ Download server is busy or returned unexpected response. Please try sending the link again.");
+  Bot.sendMessage(customError);
   return;
 }
 
@@ -38,12 +41,12 @@ if (data.mess) {
     }
   }
   cleanMess = cleanMess.trim();
-  Bot.sendMessage("❌ " + cleanMess);
+  Bot.sendMessage("❌ " + cleanMess + "\n\n" + customError);
   return;
 }
 
 if (data.error) {
-  Bot.sendMessage("❌ " + data.error);
+  Bot.sendMessage("❌ " + data.error + "\n\n" + customError);
   return;
 }
 
@@ -119,36 +122,22 @@ if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
 }
 
 if (videoUrl) {
-  var videoButtons = [
-    [{ text: "📥 Direct Download Link", url: videoUrl }]
-  ];
-
   Api.sendVideo({
     video: videoUrl,
     caption: "🎬 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
     parse_mode: "Markdown",
-    supports_streaming: true,
-    reply_markup: {
-      inline_keyboard: videoButtons
-    }
+    supports_streaming: true
   });
   return;
 }
 
 if (photoUrl) {
-  var photoButtons = [
-    [{ text: "📥 Direct Download Link", url: photoUrl }]
-  ];
-
   Api.sendPhoto({
     photo: photoUrl,
     caption: "📸 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
-    parse_mode: "Markdown",
-    reply_markup: {
-      inline_keyboard: photoButtons
-    }
+    parse_mode: "Markdown"
   });
   return;
 }
 
-Bot.sendMessage("❌ No downloadable media found in this Instagram link. Make sure the post/reel is public.");
+Bot.sendMessage(customError);
