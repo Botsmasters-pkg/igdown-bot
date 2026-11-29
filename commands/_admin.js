@@ -52,7 +52,7 @@ let adminText =
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "⚡ <b>Control Center — Choose an action below:</b>";
 
-let maintBtn = isMaint 
+let maintBtn = isMaint
   ? { text: "🟢 Turn Maintenance OFF", callback_data: "/toggle_maintenance", style: "success" }
   : { text: "🔴 Turn Maintenance ON", callback_data: "/toggle_maintenance", style: "danger" };
 

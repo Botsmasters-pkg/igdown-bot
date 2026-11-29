@@ -36,7 +36,8 @@ Api.sendMessage({
   text: 
     "✅ <b>Help Admin Username Updated!</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━━\n" +
-    "👤 <b>New Button Label:</b> <code>" + newUsername + "</code>\n" +
+    "👤 <b>Target Handle:</b> <code>" + newUsername + "</code>\n" +
+    "🔘 <b>Button Name:</b> <code>CLICK HERE</code> (style: primary)\n" +
     "🔗 <b>Target URL:</b> https://t.me/" + cleanDisplay,
   parse_mode: "HTML",
   reply_markup: {

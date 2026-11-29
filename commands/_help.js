@@ -8,7 +8,6 @@ if (!user) return;
 
 let helpAdmin = Bot.getProperty("help_admin_username") || "@botadminshere";
 let cleanHandle = helpAdmin.replace(/^@/, "").replace(/https?:\/\/t\.me\//, "").trim();
-let displayHandle = "@" + cleanHandle;
 let helpUrl = "https://t.me/" + cleanHandle;
 
 let text = 
@@ -18,7 +17,7 @@ let text =
   "👉 <i>Click the button below to message our admin:</i>";
 
 let buttons = [
-  [{ text: displayHandle, url: helpUrl }],
+  [{ text: "CLICK HERE", url: helpUrl, style: "primary" }],
   [{ text: "🔙 Back to Menu", callback_data: "/start", style: "primary" }]
 ];
 
