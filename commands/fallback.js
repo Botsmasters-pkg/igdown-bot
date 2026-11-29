@@ -135,9 +135,15 @@ if (!isGroup && rawChannels && rawChannels.length > 0 && !isJoined) {
   return;
 }
 
-// Track incoming user message ID for reliable auto-deletion
+// Track incoming user chat ID and message ID for guaranteed auto-deletion
+if (chat) {
+  User.setProperty("user_chat_id", chat.id, "string");
+}
 if (request && request.message_id && user) {
   User.setProperty("user_last_msg_id", request.message_id, "integer");
+}
+if (user) {
+  User.setProperty("download_just_completed", false, "boolean");
 }
 
 // Send download progress bar with auto-delete tracking
@@ -148,6 +154,7 @@ let progressBarText =
   "⚡ <i>Fetching high-speed stream from Instagram...</i>";
 
 Api.sendMessage({
+  chat_id: chat ? chat.id : undefined,
   text: progressBarText,
   parse_mode: "HTML",
   on_result: "/save_status_msg"

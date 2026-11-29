@@ -11,22 +11,34 @@ let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
 // Helper to auto-delete loading progress bar message
 function cleanupStatusMsg() {
-  if (!chat) return;
+  var targetChatId = (chat && chat.id) ? chat.id : User.getProperty("user_chat_id");
+  if (!targetChatId && user) {
+    targetChatId = user.telegramid;
+  }
+  if (!targetChatId) return;
+
   var savedId = User.getProperty("last_status_msg_id");
   var userMsgId = User.getProperty("user_last_msg_id");
+
   var list = [];
-  if (savedId) list.push(savedId);
-  if (userMsgId) list.push(userMsgId + 1);
+  if (savedId) {
+    list.push(savedId);
+  }
+  if (userMsgId) {
+    list.push(userMsgId + 1);
+    list.push(userMsgId + 2);
+  }
 
   for (var i = 0; i < list.length; i++) {
     try {
       Api.deleteMessage({
-        chat_id: chat.id,
+        chat_id: targetChatId,
         message_id: list[i]
       });
     } catch (e) {}
   }
   User.setProperty("last_status_msg_id", null, "integer");
+  User.setProperty("download_just_completed", true, "boolean");
 }
 
 cleanupStatusMsg();
