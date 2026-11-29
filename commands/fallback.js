@@ -35,9 +35,16 @@ if (!isInstagram) {
   return;
 }
 
-// Extract link
-let match = text.match(/https?:\/\/(www\.)?instagram\.com\/[^\s]+/i);
-let targetUrl = match ? match[0] : text;
+// Extract link without risky regex
+let targetUrl = text;
+let words = text.split(" ");
+for (let w = 0; w < words.length; w++) {
+  let item = words[w].trim();
+  if (item.indexOf("instagram.com/") !== -1) {
+    targetUrl = item;
+    break;
+  }
+}
 
 // Check mandatory channels (both public & private)
 let rawChannels = Bot.getProperty("channels", []);

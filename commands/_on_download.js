@@ -21,24 +21,23 @@ var data;
 try {
   data = JSON.parse(content);
 } catch (e) {
-  // If raw HTML was returned, attempt direct video extraction
-  var rawMp4 = (content || "").match(/https?:\/\/[^"'\s]+\.mp4[^"'\s]*/i);
-  if (rawMp4) {
-    Api.sendVideo({
-      video: rawMp4[0].replace(/\\/g, ""),
-      caption: "🎬 *Downloaded Successfully!*\n\n🚀 *Enjoy your video!*",
-      parse_mode: "Markdown",
-      supports_streaming: true
-    });
-    return;
-  }
-  Bot.sendMessage("❌ Download server is busy. Please try sending the link again.");
+  Bot.sendMessage("❌ Download server is busy or returned unexpected response. Please try sending the link again.");
   return;
 }
 
-// Check if error / private message from snapvideo
+// Check if error or private message from snapvideo
 if (data.mess) {
-  var cleanMess = data.mess.replace(/<[^>]+>/g, " ").trim();
+  var cleanMess = String(data.mess);
+  while (cleanMess.indexOf("<") !== -1 && cleanMess.indexOf(">") !== -1) {
+    var start = cleanMess.indexOf("<");
+    var end = cleanMess.indexOf(">");
+    if (end > start) {
+      cleanMess = cleanMess.substring(0, start) + cleanMess.substring(end + 1);
+    } else {
+      break;
+    }
+  }
+  cleanMess = cleanMess.trim();
   Bot.sendMessage("❌ " + cleanMess);
   return;
 }
@@ -59,37 +58,57 @@ if (data.image || (data.data && typeof data.data === "object" && data.data.image
   photoUrl = data.image || data.data.image;
 }
 
-// Case 2: SnapVideo direct HTML in data.data
-if (!videoUrl && typeof data.data === "string") {
-  var html = data.data;
-
-  var linkRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*title=["']([^"']+)["'][^>]*>/gi;
-  var match;
-  while ((match = linkRegex.exec(html)) !== null) {
-    var dUrl = match[1];
-    var title = match[2];
-    if (dUrl.indexOf("http") === 0 && dUrl.indexOf("snapvideo.app/") === -1) {
-      if (title.indexOf("Video") !== -1 && !videoUrl) {
-        videoUrl = dUrl;
-      } else if ((title.indexOf("Photo") !== -1 || title.indexOf("Thumbnail") !== -1) && !photoUrl) {
-        photoUrl = dUrl;
+// Helper: extract link from HTML by title keyword
+function extractLinkFromHtml(htmlStr, titleKeyword) {
+  if (!htmlStr) return null;
+  var parts = htmlStr.split("<a ");
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i].split(">")[0];
+    if (chunk.indexOf(titleKeyword) !== -1) {
+      var hrefIdx = chunk.indexOf('href="');
+      if (hrefIdx !== -1) {
+        return chunk.substring(hrefIdx + 6).split('"')[0];
+      }
+      var hrefSingleIdx = chunk.indexOf("href='");
+      if (hrefSingleIdx !== -1) {
+        return chunk.substring(hrefSingleIdx + 6).split("'")[0];
       }
     }
   }
+  return null;
+}
 
-  // Fallback: any direct dl.snapcdn.app download URL
-  if (!videoUrl && !photoUrl) {
-    var cdnMatch = html.match(/href=["'](https?:\/\/dl\.snapcdn\.app\/get\?[^"']+)["']/i);
-    if (cdnMatch) {
-      videoUrl = cdnMatch[1];
+// Helper: fallback to find any download link
+function findAnyLink(htmlStr) {
+  if (!htmlStr) return null;
+  var parts = htmlStr.split('href="');
+  for (var i = 1; i < parts.length; i++) {
+    var link = parts[i].split('"')[0];
+    if (link.indexOf("dl.snapcdn.app") !== -1 || link.indexOf(".mp4") !== -1) {
+      return link;
     }
+  }
+  return null;
+}
+
+// Case 2: SnapVideo direct HTML in data.data
+if (!videoUrl && typeof data.data === "string") {
+  videoUrl = extractLinkFromHtml(data.data, "Download Video");
+  photoUrl = extractLinkFromHtml(data.data, "Download Photo");
+  
+  if (!photoUrl) {
+    photoUrl = extractLinkFromHtml(data.data, "Download Thumbnail");
+  }
+
+  if (!videoUrl && !photoUrl) {
+    videoUrl = findAnyLink(data.data);
   }
 }
 
 // Case 3: Media array format
 if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
-  for (var i = 0; i < data.media.length; i++) {
-    var item = data.media[i];
+  for (var m = 0; m < data.media.length; m++) {
+    var item = data.media[m];
     if (item.type === "video" && item.url) {
       videoUrl = item.url;
       break;
