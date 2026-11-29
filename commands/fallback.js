@@ -135,6 +135,11 @@ if (!isGroup && rawChannels && rawChannels.length > 0 && !isJoined) {
   return;
 }
 
+// Track incoming user message ID for reliable auto-deletion
+if (request && request.message_id && user) {
+  User.setProperty("user_last_msg_id", request.message_id, "integer");
+}
+
 // Send download progress bar with auto-delete tracking
 let progressBarText = 
   "📥 <b>Downloading Media...</b>\n" +

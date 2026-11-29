@@ -9,19 +9,27 @@ let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
 let defaultErrorMsg = "❌ <b>Download Failed</b>\nPlease try again later or send screenshot to " + supportUsers;
 let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
-// Auto-delete the loading progress bar message
-if (user && chat) {
-  var loadingMsgId = User.getProperty("last_status_msg_id");
-  if (loadingMsgId) {
+// Helper to auto-delete loading progress bar message
+function cleanupStatusMsg() {
+  if (!chat) return;
+  var savedId = User.getProperty("last_status_msg_id");
+  var userMsgId = User.getProperty("user_last_msg_id");
+  var list = [];
+  if (savedId) list.push(savedId);
+  if (userMsgId) list.push(userMsgId + 1);
+
+  for (var i = 0; i < list.length; i++) {
     try {
       Api.deleteMessage({
         chat_id: chat.id,
-        message_id: loadingMsgId
+        message_id: list[i]
       });
-      User.setProperty("last_status_msg_id", null, "integer");
-    } catch (delErr) {}
+    } catch (e) {}
   }
+  User.setProperty("last_status_msg_id", null, "integer");
 }
+
+cleanupStatusMsg();
 
 if (typeof http_status !== "undefined" && http_status !== null) {
   var status = Number(http_status);
@@ -233,6 +241,7 @@ if (singleVideoUrl) {
       video: directVideo,
       supports_streaming: true
     });
+    cleanupStatusMsg();
     return;
   } catch (videoErr) {
     Api.sendMessage({
@@ -244,6 +253,7 @@ if (singleVideoUrl) {
         ]
       }
     });
+    cleanupStatusMsg();
     return;
   }
 }
@@ -276,6 +286,7 @@ if (photoUrls && photoUrls.length > 0) {
       });
     }
   }
+  cleanupStatusMsg();
   return;
 }
 
