@@ -54,13 +54,23 @@ if (data.error) {
 
 var videoUrl = null;
 var photoUrl = null;
+var audioUrl = null;
+var reelCaption = null;
 
-// Case 1: Custom API format { video: "...", image: "..." }
+// Case 1: Custom API format { video: "...", image: "...", caption: "..." }
 if (data.video || (data.data && typeof data.data === "object" && data.data.video)) {
   videoUrl = data.video || data.data.video;
 }
 if (data.image || (data.data && typeof data.data === "object" && data.data.image)) {
   photoUrl = data.image || data.data.image;
+}
+if (data.audio || (data.data && typeof data.data === "object" && data.data.audio)) {
+  audioUrl = data.audio || data.data.audio;
+}
+if (data.caption || data.title || data.description) {
+  reelCaption = data.caption || data.title || data.description;
+} else if (data.data && typeof data.data === "object") {
+  reelCaption = data.data.caption || data.data.title || data.data.description;
 }
 
 // Helper: extract link from HTML by title keyword
@@ -83,6 +93,35 @@ function extractLinkFromHtml(htmlStr, titleKeyword) {
   return null;
 }
 
+// Helper: extract caption from HTML
+function extractCaptionFromHtml(htmlStr) {
+  if (!htmlStr) return null;
+  var markers = ['class="video-des">', 'class="desc">', 'class="caption">', 'class="video-description">', 'class="thumbnail-title">', 'class="item-title">'];
+  for (var i = 0; i < markers.length; i++) {
+    var marker = markers[i];
+    var idx = htmlStr.indexOf(marker);
+    if (idx !== -1) {
+      var raw = htmlStr.substring(idx + marker.length);
+      var endIdx = raw.indexOf("</");
+      if (endIdx !== -1) {
+        var cap = raw.substring(0, endIdx);
+        while (cap.indexOf("<") !== -1 && cap.indexOf(">") !== -1) {
+          var s = cap.indexOf("<");
+          var e = cap.indexOf(">");
+          if (e > s) {
+            cap = cap.substring(0, s) + cap.substring(e + 1);
+          } else {
+            break;
+          }
+        }
+        cap = cap.trim();
+        if (cap.length > 0) return cap;
+      }
+    }
+  }
+  return null;
+}
+
 // Helper: fallback to find any download link
 function findAnyLink(htmlStr) {
   if (!htmlStr) return null;
@@ -97,13 +136,12 @@ function findAnyLink(htmlStr) {
 }
 
 // Case 2: SnapVideo direct HTML in data.data
-if (!videoUrl && typeof data.data === "string") {
-  videoUrl = extractLinkFromHtml(data.data, "Download Video");
-  photoUrl = extractLinkFromHtml(data.data, "Download Photo");
-  
-  if (!photoUrl) {
-    photoUrl = extractLinkFromHtml(data.data, "Download Thumbnail");
-  }
+if (typeof data.data === "string") {
+  if (!videoUrl) videoUrl = extractLinkFromHtml(data.data, "Download Video");
+  if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Photo");
+  if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Thumbnail");
+  if (!audioUrl) audioUrl = extractLinkFromHtml(data.data, "Audio") || extractLinkFromHtml(data.data, "Download MP3") || extractLinkFromHtml(data.data, "Download Audio");
+  if (!reelCaption) reelCaption = extractCaptionFromHtml(data.data);
 
   if (!videoUrl && !photoUrl) {
     videoUrl = findAnyLink(data.data);
@@ -123,24 +161,73 @@ if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
   }
 }
 
+// Store media info for user-interactive commands (/get_audio, /copy_caption)
+if (user) {
+  if (videoUrl) {
+    User.setProperty("last_video_url", videoUrl, "string");
+  }
+  if (audioUrl) {
+    User.setProperty("last_audio_url", audioUrl, "string");
+  } else if (videoUrl) {
+    User.setProperty("last_audio_url", videoUrl, "string");
+  }
+  if (reelCaption && reelCaption.trim().length > 0) {
+    User.setProperty("last_caption", reelCaption.trim(), "string");
+  } else {
+    User.setProperty("last_caption", "No description or caption was provided for this Instagram post.", "string");
+  }
+}
+
+// Footer & Share configuration
+var defaultFooter = "⚡ <b>Fast Instagram Downloader</b>";
+var customFooter = Bot.getProperty("caption_footer") || defaultFooter;
+
+var botUsername = (bot && bot.name) ? bot.name.replace(/^@/, "") : "InstagramDownloaderBot";
+var shareText = encodeURIComponent("🔥 Fast & Free Instagram Reels Downloader Bot! Try it here:");
+var shareUrl = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/" + botUsername) + "&text=" + shareText;
+
+var videoKeyboard = [
+  [{ text: "🎵 Download Audio (MP3)", callback_data: "/get_audio", style: "primary" }],
+  [
+    { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+    { text: "📲 Share Bot", url: shareUrl, style: "success" }
+  ]
+];
+
+var photoKeyboard = [
+  [
+    { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+    { text: "📲 Share Bot", url: shareUrl, style: "success" }
+  ]
+];
+
 if (videoUrl) {
   try {
     Api.sendVideo({
       video: videoUrl,
-      caption: "🎬 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
+      caption: "🎬 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n" + customFooter,
       parse_mode: "HTML",
-      supports_streaming: true
+      supports_streaming: true,
+      reply_markup: {
+        inline_keyboard: videoKeyboard
+      }
     });
     return;
   } catch (videoErr) {
-    // If Telegram server upload times out for heavy files, fallback to direct watch button
+    var fallbackKeyboard = [
+      [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }],
+      [{ text: "🎵 Download Audio (MP3)", callback_data: "/get_audio", style: "primary" }],
+      [
+        { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+        { text: "📲 Share Bot", url: shareUrl, style: "success" }
+      ]
+    ];
+
     Api.sendMessage({
-      text: "🎬 <b>Video Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\nTelegram upload timed out. You can watch or download it directly below:",
+      text: "🎬 <b>Video Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n" + customFooter + "\n\n<i>Telegram upload timed out. You can watch or download it directly below:</i>",
       parse_mode: "HTML",
       reply_markup: {
-        inline_keyboard: [
-          [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }]
-        ]
+        inline_keyboard: fallbackKeyboard
       }
     });
     return;
@@ -151,18 +238,27 @@ if (photoUrl) {
   try {
     Api.sendPhoto({
       photo: photoUrl,
-      caption: "📸 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
-      parse_mode: "HTML"
+      caption: "📸 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n" + customFooter,
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: photoKeyboard
+      }
     });
     return;
   } catch (photoErr) {
+    var fallbackPhotoKeyboard = [
+      [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }],
+      [
+        { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
+        { text: "📲 Share Bot", url: shareUrl, style: "success" }
+      ]
+    ];
+
     Api.sendMessage({
-      text: "📸 <b>Photo Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\nTelegram upload timed out. You can view or download it directly below:",
+      text: "📸 <b>Photo Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n" + customFooter + "\n\n<i>Telegram upload timed out. You can view or download it directly below:</i>",
       parse_mode: "HTML",
       reply_markup: {
-        inline_keyboard: [
-          [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }]
-        ]
+        inline_keyboard: fallbackPhotoKeyboard
       }
     });
     return;

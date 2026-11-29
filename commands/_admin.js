@@ -25,6 +25,23 @@ let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
 let helpAdmin = Bot.getProperty("help_admin_username") || "@botadminshere";
 let isMaint = Bot.getProperty("maintenance_mode", false);
 
+let defaultFooter = "⚡ Fast Instagram Downloader";
+let activeFooter = Bot.getProperty("caption_footer") || defaultFooter;
+let footerSnippet = activeFooter;
+while (footerSnippet.indexOf("<") !== -1 && footerSnippet.indexOf(">") !== -1) {
+  var fs = footerSnippet.indexOf("<");
+  var fe = footerSnippet.indexOf(">");
+  if (fe > fs) {
+    footerSnippet = footerSnippet.substring(0, fs) + footerSnippet.substring(fe + 1);
+  } else {
+    break;
+  }
+}
+footerSnippet = footerSnippet.trim();
+if (footerSnippet.length > 25) {
+  footerSnippet = footerSnippet.substring(0, 25) + "...";
+}
+
 // Count public vs private
 let publicCount = 0;
 let privateCount = 0;
@@ -49,6 +66,7 @@ let adminText =
   "🌐 <b>API Engine:</b> <code>" + apiUrl + "</code>\n" +
   "👤 <b>Support Handle(s):</b> <code>" + supportUsers + "</code>\n" +
   "🆘 <b>Help Admin Handle:</b> <code>" + helpAdmin + "</code>\n" +
+  "📝 <b>Caption Footer:</b> <code>" + footerSnippet + "</code>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "⚡ <b>Control Center — Choose an action below:</b>";
 
@@ -74,7 +92,10 @@ let keyboard = [
     { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" }
   ],
   [
-    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" },
+    { text: "📝 Caption / Ads Footer", callback_data: "/footer_settings", style: "primary" },
+    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" }
+  ],
+  [
     { text: "🔄 Refresh Stats", callback_data: "/admin", style: "success" }
   ]
 ];
