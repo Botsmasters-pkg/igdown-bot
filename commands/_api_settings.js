@@ -10,22 +10,24 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-let apiUrl = Bot.getProperty("API_URL") || "https://storebix.serv00.net/instagram";
+let apiUrl = Bot.getProperty("API_URL") || "Built-in High-Speed Engine (SnapVideo)";
 
 let text = 
-  "⚙️ *API ENDPOINT SETTINGS*\n" +
+  "⚙️ *API ENGINE SETTINGS*\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "🌐 *Current API URL:*\n`" + apiUrl + "`\n\n" +
-  "📌 *Status:* Active & Online\n" +
+  "🌐 *Active Engine:*\n`" + apiUrl + "`\n\n" +
+  "📌 *Status:* Active & Working natively in Bots.Business\n" +
+  "⚡ *No external Vercel or server required!*\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "To change the API URL to your own server or Vercel app, tap *Change API URL* below:";
+  "If you want to use a custom API backend, tap *Change API URL* below, or tap *Reset to Built-in* to use the default engine.";
 
 Api.sendMessage({
   text: text,
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "✏️ Change API URL", callback_data: "/setapi" }],
+      [{ text: "✏️ Change to Custom API", callback_data: "/setapi" }],
+      [{ text: "🔄 Reset to Built-in Engine", callback_data: "/resetapi" }],
       [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
     ]
   }

@@ -1,11 +1,11 @@
 /*CMD
   command: _on_download
-  help: Handle custom API download response
+  help: Handle Instagram download response
   need_reply: false
 CMD*/
 
 if (!content) {
-  Bot.sendMessage("❌ Empty response from server. Please try again.");
+  Bot.sendMessage("❌ Empty response from Instagram server. Please try again.");
   return;
 }
 
@@ -13,18 +13,25 @@ var data;
 try {
   data = JSON.parse(content);
 } catch (e) {
-  // If HTML returned, try extracting mp4 link directly
-  let mp4Match = (content || "").match(/https:\/\/[^"'\s]+\.mp4[^"'\s]*/i);
-  if (mp4Match) {
+  // If raw HTML was returned, attempt direct video extraction
+  var rawMp4 = (content || "").match(/https?:\/\/[^"'\s]+\.mp4[^"'\s]*/i);
+  if (rawMp4) {
     Api.sendVideo({
-      video: mp4Match[0],
-      caption: "🎬 *Downloaded Successfully!*\n\nSend another link anytime.",
+      video: rawMp4[0].replace(/\\/g, ""),
+      caption: "🎬 *Downloaded Successfully!*\n\n🚀 *Enjoy your video!*",
       parse_mode: "Markdown",
       supports_streaming: true
     });
     return;
   }
-  Bot.sendMessage("❌ Download server is busy or returned invalid response. Please try again in a few moments.");
+  Bot.sendMessage("❌ Download server is busy. Please try sending the link again.");
+  return;
+}
+
+// Check if error / private message
+if (data.mess) {
+  var cleanMess = data.mess.replace(/<[^>]+>/g, " ").trim();
+  Bot.sendMessage("❌ " + cleanMess);
   return;
 }
 
@@ -33,38 +40,88 @@ if (data.error) {
   return;
 }
 
-var videoUrl = data.video || (data.data && data.data.video) || null;
-var imageUrl = data.image || (data.data && data.data.image) || null;
+var videoUrl = null;
+var photoUrl = null;
 
-if (!videoUrl && !imageUrl && data.media && data.media.length > 0) {
+// Case 1: Custom API format { video: "...", image: "..." }
+if (data.video || (data.data && typeof data.data === "object" && data.data.video)) {
+  videoUrl = data.video || data.data.video;
+}
+if (data.image || (data.data && typeof data.data === "object" && data.data.image)) {
+  photoUrl = data.image || data.data.image;
+}
+
+// Case 2: SnapVideo direct HTML in data.data
+if (!videoUrl && typeof data.data === "string") {
+  var html = data.data;
+
+  var linkRegex = /<a\b[^>]*href=["']([^"']+)["'][^>]*title=["']([^"']+)["'][^>]*>/gi;
+  var match;
+  while ((match = linkRegex.exec(html)) !== null) {
+    var dUrl = match[1];
+    var title = match[2];
+    if (dUrl.indexOf("http") === 0 && dUrl.indexOf("snapvideo.app/") === -1) {
+      if (title.indexOf("Video") !== -1 && !videoUrl) {
+        videoUrl = dUrl;
+      } else if ((title.indexOf("Photo") !== -1 || title.indexOf("Thumbnail") !== -1) && !photoUrl) {
+        photoUrl = dUrl;
+      }
+    }
+  }
+
+  // Fallback: any direct snapcdn download URL
+  if (!videoUrl && !photoUrl) {
+    var cdnMatch = html.match(/href=["'](https?:\/\/dl\.snapcdn\.app\/get\?[^"']+)["']/i);
+    if (cdnMatch) {
+      videoUrl = cdnMatch[1];
+    }
+  }
+}
+
+// Case 3: Media array format
+if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
   for (var i = 0; i < data.media.length; i++) {
     var item = data.media[i];
     if (item.type === "video" && item.url) {
       videoUrl = item.url;
       break;
     } else if (item.url) {
-      imageUrl = item.url;
+      photoUrl = item.url;
     }
   }
 }
 
 if (videoUrl) {
+  var videoButtons = [
+    [{ text: "📥 Direct Download Link", url: videoUrl }]
+  ];
+
   Api.sendVideo({
     video: videoUrl,
-    caption: "🎬 *Downloaded Successfully!*\n\nSend another link anytime.",
+    caption: "🎬 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
     parse_mode: "Markdown",
-    supports_streaming: true
+    supports_streaming: true,
+    reply_markup: {
+      inline_keyboard: videoButtons
+    }
   });
   return;
 }
 
-if (imageUrl) {
+if (photoUrl) {
+  var photoButtons = [
+    [{ text: "📥 Direct Download Link", url: photoUrl }]
+  ];
+
   Api.sendPhoto({
-    photo: imageUrl,
-    caption: "📸 *Downloaded Successfully!*\n\nSend another link anytime.",
-    parse_mode: "Markdown"
+    photo: photoUrl,
+    caption: "📸 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
+    parse_mode: "Markdown",
+    reply_markup: {
+      inline_keyboard: photoButtons
+    }
   });
   return;
 }
 
-Bot.sendMessage("❌ No downloadable media found in this Instagram link.");
+Bot.sendMessage("❌ No downloadable media found in this Instagram link. Make sure the post/reel is public.");

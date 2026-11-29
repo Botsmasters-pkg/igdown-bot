@@ -9,26 +9,34 @@ User.setProperty("channel_verified", true, "boolean");
 let pending = User.getProperty("pending_link");
 
 if (pending) {
-  let apiUrl = Bot.getProperty("API_URL");
-
-  if (!apiUrl) {
-    Bot.sendMessage(
-      "⚠️ *API Backend Not Configured!*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-      "Admin needs to set the download API backend URL using:\n`/setapi https://your-vercel-domain.vercel.app/api`"
-    );
-    return;
-  }
-
   Bot.sendMessage("✅ *Verification Successful!*\n\n⏳ *Downloading your Instagram media now...*");
 
-  let sep = apiUrl.indexOf("?") === -1 ? "?url=" : "&url=";
-  let fullUrl = apiUrl + sep + encodeURIComponent(pending);
+  let cleanUrl = pending.split("?")[0];
+  let customApi = Bot.getProperty("API_URL");
 
-  HTTP.get({
-    url: fullUrl,
-    success: "_on_download",
-    error: "_on_error"
-  });
+  if (customApi && customApi !== "default" && customApi !== "builtin") {
+    let sep = customApi.indexOf("?") === -1 ? "?url=" : "&url=";
+    HTTP.get({
+      url: customApi + sep + encodeURIComponent(cleanUrl),
+      success: "_on_download",
+      error: "_on_error"
+    });
+  } else {
+    HTTP.post({
+      url: "https://snapvideo.app/api/ajaxSearch",
+      headers: {
+        "accept": "application/json, text/javascript, */*; q=0.01",
+        "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "origin": "https://snapvideo.app",
+        "referer": "https://snapvideo.app/en",
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "x-requested-with": "XMLHttpRequest"
+      },
+      body: "q=" + encodeURIComponent(cleanUrl) + "&t=media&lang=en",
+      success: "_on_download",
+      error: "_on_error"
+    });
+  }
 
   User.setProperty("pending_link", null, "string");
 } else {
