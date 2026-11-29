@@ -18,6 +18,20 @@ if (!message) {
 
 let text = message.trim();
 
+// Check if user is in clone bot waiting state or sending email
+if (user) {
+  let isWaitingClone = Bot.getProperty("waiting_clone_email_" + user.telegramid);
+  if (isWaitingClone && text.indexOf("@") !== -1 && text.indexOf(".") !== -1) {
+    Bot.run({ command: "/41", options: { email: text } });
+    return;
+  }
+}
+
+if (text.indexOf("41 ") === 0 || text === "41") {
+  Bot.run({ command: "/41" });
+  return;
+}
+
 // Ignore bot commands
 if (text.startsWith("/")) {
   return;
