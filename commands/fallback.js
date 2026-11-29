@@ -135,9 +135,15 @@ if (!isGroup && rawChannels && rawChannels.length > 0 && !isJoined) {
   return;
 }
 
-// Send loading message with auto-delete tracking
+// Send download progress bar with auto-delete tracking
+let progressBarText = 
+  "📥 <b>Downloading Media...</b>\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "<code>[████████████░░░░] 75%</code>\n\n" +
+  "⚡ <i>Fetching high-speed stream from Instagram...</i>";
+
 Api.sendMessage({
-  text: "⏳ <i>Downloading media... Please wait!</i>",
+  text: progressBarText,
   parse_mode: "HTML",
   on_result: "/save_status_msg"
 });
