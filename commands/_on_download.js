@@ -120,10 +120,52 @@ if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
   }
 }
 
+// Pure JS Base64 decoder (No regex, safe from Git Sync errors)
+function decodeBase64(input) {
+  var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+  var str = String(input);
+  while (str.charAt(str.length - 1) === "=") {
+    str = str.substring(0, str.length - 1);
+  }
+  var output = "";
+  if (str.length % 4 === 1) return "";
+  for (var bc = 0, bs, buffer, idx = 0; buffer = str.charAt(idx++); ~buffer && (bs = bc % 4 ? bs * 64 + buffer : buffer, bc++ % 4) ? output += String.fromCharCode(255 & bs >> (-2 * bc & 6)) : 0) {
+    buffer = chars.indexOf(buffer);
+  }
+  return output;
+}
+
+// Direct Instagram CDN resolver (Bypasses slow proxy and eliminates Net::ReadTimeout)
+function getDirectCdnUrl(url) {
+  if (!url || typeof url !== "string") return url;
+  if (url.indexOf("token=") !== -1) {
+    try {
+      var token = url.split("token=")[1].split("&")[0];
+      var parts = token.split(".");
+      if (parts.length >= 2) {
+        var payload = parts[1];
+        payload = payload.split("-").join("+").split("_").join("/");
+        while (payload.length % 4 !== 0) {
+          payload += "=";
+        }
+        var decoded = decodeBase64(payload);
+        if (decoded && decoded.indexOf('"url"') !== -1) {
+          var parsed = JSON.parse(decoded);
+          if (parsed && parsed.url) {
+            return parsed.url;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+  return url;
+}
+
 if (videoUrl) {
+  var directVideo = getDirectCdnUrl(videoUrl);
   try {
     Api.sendVideo({
-      video: videoUrl,
+      video: directVideo,
       supports_streaming: true
     });
     return;
@@ -133,7 +175,7 @@ if (videoUrl) {
       parse_mode: "HTML",
       reply_markup: {
         inline_keyboard: [
-          [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }]
+          [{ text: "▶️ Watch / Download Video", url: directVideo, style: "primary" }]
         ]
       }
     });
@@ -142,9 +184,10 @@ if (videoUrl) {
 }
 
 if (photoUrl) {
+  var directPhoto = getDirectCdnUrl(photoUrl);
   try {
     Api.sendPhoto({
-      photo: photoUrl
+      photo: directPhoto
     });
     return;
   } catch (photoErr) {
@@ -153,7 +196,7 @@ if (photoUrl) {
       parse_mode: "HTML",
       reply_markup: {
         inline_keyboard: [
-          [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }]
+          [{ text: "🖼️ View / Download Photo", url: directPhoto, style: "primary" }]
         ]
       }
     });
