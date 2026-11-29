@@ -176,12 +176,8 @@ var defaultFooter = "⚡ <b>Fast Instagram Downloader</b>";
 var customFooter = Bot.getProperty("caption_footer") || defaultFooter;
 
 if (videoUrl) {
-  var shareVideoUrl = "https://t.me/share/url?url=" + encodeURIComponent(videoUrl) + "&text=" + encodeURIComponent("🎬 Watch this video:");
   var videoKeyboard = [
-    [
-      { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-      { text: "📤 Share Video", url: shareVideoUrl, style: "success" }
-    ]
+    [{ text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" }]
   ];
 
   try {
@@ -198,10 +194,7 @@ if (videoUrl) {
   } catch (videoErr) {
     var fallbackKeyboard = [
       [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }],
-      [
-        { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-        { text: "📤 Share Video", url: shareVideoUrl, style: "success" }
-      ]
+      [{ text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" }]
     ];
 
     Api.sendMessage({
@@ -216,12 +209,8 @@ if (videoUrl) {
 }
 
 if (photoUrl) {
-  var sharePhotoUrl = "https://t.me/share/url?url=" + encodeURIComponent(photoUrl) + "&text=" + encodeURIComponent("📸 View this photo:");
   var photoKeyboard = [
-    [
-      { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-      { text: "📤 Share Photo", url: sharePhotoUrl, style: "success" }
-    ]
+    [{ text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" }]
   ];
 
   try {
@@ -237,10 +226,7 @@ if (photoUrl) {
   } catch (photoErr) {
     var fallbackPhotoKeyboard = [
       [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }],
-      [
-        { text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" },
-        { text: "📤 Share Photo", url: sharePhotoUrl, style: "success" }
-      ]
+      [{ text: "📋 Copy Caption", callback_data: "/copy_caption", style: "primary" }]
     ];
 
     Api.sendMessage({

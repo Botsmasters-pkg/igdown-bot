@@ -21,28 +21,11 @@ if (!caption || caption.trim() === "") {
   return;
 }
 
-let lastVideo = User.getProperty("last_video_url");
-let lastPhoto = User.getProperty("last_photo_url");
-let mediaUrl = lastVideo || lastPhoto;
-
-let keyboard = [];
-if (mediaUrl) {
-  let shareText = lastVideo ? "🎬 Watch this video:" : "📸 View this photo:";
-  let shareMediaUrl = "https://t.me/share/url?url=" + encodeURIComponent(mediaUrl) + "&text=" + encodeURIComponent(shareText);
-  keyboard.push([{ text: lastVideo ? "📤 Share Video" : "📤 Share Photo", url: shareMediaUrl, style: "success" }]);
-}
-
-let params = {
+Api.sendMessage({
   text: 
     "📋 <b>REEL / POST CAPTION</b>\n" +
     "━━━━━━━━━━━━━━━━━━━━━\n\n" +
     "<code>" + escapeHtml(caption) + "</code>\n\n" +
     "💡 <i>Tap on the text above to copy instantly!</i>",
   parse_mode: "HTML"
-};
-
-if (keyboard.length > 0) {
-  params.reply_markup = { inline_keyboard: keyboard };
-}
-
-Api.sendMessage(params);
+});
