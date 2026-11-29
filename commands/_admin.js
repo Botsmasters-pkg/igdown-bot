@@ -22,6 +22,7 @@ let channels = Bot.getProperty("channels", []);
 let apiUrl = Bot.getProperty("API_URL") || "Built-in High-Speed Engine (SnapVideo)";
 let defaultUsernames = "@codevexa @TOXIC_ADMINN";
 let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
+let helpAdmin = Bot.getProperty("help_admin_username") || "@botadminshere";
 let isMaint = Bot.getProperty("maintenance_mode", false);
 
 // Count public vs private
@@ -47,6 +48,7 @@ let adminText =
   "🛠️ <b>Maintenance Mode:</b> " + maintBadge + "\n" +
   "🌐 <b>API Engine:</b> <code>" + apiUrl + "</code>\n" +
   "👤 <b>Support Handle(s):</b> <code>" + supportUsers + "</code>\n" +
+  "🆘 <b>Help Admin Handle:</b> <code>" + helpAdmin + "</code>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "⚡ <b>Control Center — Choose an action below:</b>";
 
@@ -68,10 +70,11 @@ let keyboard = [
     { text: "📊 Export Users CSV", callback_data: "/exportcsv", style: "primary" }
   ],
   [
-    { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" },
-    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" }
+    { text: "🆘 Change Help Admin", callback_data: "/set_help_admin", style: "primary" },
+    { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" }
   ],
   [
+    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" },
     { text: "🔄 Refresh Stats", callback_data: "/admin", style: "success" }
   ]
 ];
