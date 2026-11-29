@@ -1,6 +1,6 @@
 /*CMD
   command: /on_download
-  help: Handle Instagram download response
+  help: Handle Instagram download response (with Carousel, Auto-Delete & Counter)
   need_reply: false
 CMD*/
 
@@ -8,6 +8,20 @@ let defaultUsernames = "@codevexa @TOXIC_ADMINN";
 let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
 let defaultErrorMsg = "❌ <b>Download Failed</b>\nPlease try again later or send screenshot to " + supportUsers;
 let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
+
+// Auto-delete the loading message to keep the chat 100% clean
+if (user && chat) {
+  var loadingMsgId = User.getProperty("last_status_msg_id");
+  if (loadingMsgId) {
+    try {
+      Api.deleteMessage({
+        chat_id: chat.id,
+        message_id: loadingMsgId
+      });
+      User.setProperty("last_status_msg_id", null, "integer");
+    } catch (delErr) {}
+  }
+}
 
 if (typeof http_status !== "undefined" && http_status !== null) {
   var status = Number(http_status);
@@ -52,74 +66,6 @@ if (data.error) {
   return;
 }
 
-var videoUrl = null;
-var photoUrl = null;
-
-// Case 1: Custom API format { video: "...", image: "..." }
-if (data.video || (data.data && typeof data.data === "object" && data.data.video)) {
-  videoUrl = data.video || data.data.video;
-}
-if (data.image || (data.data && typeof data.data === "object" && data.data.image)) {
-  photoUrl = data.image || data.data.image;
-}
-
-// Helper: extract link from HTML by title keyword
-function extractLinkFromHtml(htmlStr, titleKeyword) {
-  if (!htmlStr) return null;
-  var parts = htmlStr.split("<a ");
-  for (var i = 1; i < parts.length; i++) {
-    var chunk = parts[i].split(">")[0];
-    if (chunk.indexOf(titleKeyword) !== -1) {
-      var hrefIdx = chunk.indexOf('href="');
-      if (hrefIdx !== -1) {
-        return chunk.substring(hrefIdx + 6).split('"')[0];
-      }
-      var hrefSingleIdx = chunk.indexOf("href='");
-      if (hrefSingleIdx !== -1) {
-        return chunk.substring(hrefSingleIdx + 6).split("'")[0];
-      }
-    }
-  }
-  return null;
-}
-
-// Helper: fallback to find any download link
-function findAnyLink(htmlStr) {
-  if (!htmlStr) return null;
-  var parts = htmlStr.split('href="');
-  for (var i = 1; i < parts.length; i++) {
-    var link = parts[i].split('"')[0];
-    if (link.indexOf("dl.snapcdn.app") !== -1 || link.indexOf(".mp4") !== -1) {
-      return link;
-    }
-  }
-  return null;
-}
-
-// Case 2: SnapVideo direct HTML in data.data
-if (typeof data.data === "string") {
-  if (!videoUrl) videoUrl = extractLinkFromHtml(data.data, "Download Video");
-  if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Photo");
-  if (!photoUrl) photoUrl = extractLinkFromHtml(data.data, "Download Thumbnail");
-
-  if (!videoUrl && !photoUrl) {
-    videoUrl = findAnyLink(data.data);
-  }
-}
-
-// Case 3: Media array format
-if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
-  for (var m = 0; m < data.media.length; m++) {
-    var item = data.media[m];
-    if (item.type === "video" && item.url) {
-      videoUrl = item.url;
-      break;
-    } else if (item.url) {
-      photoUrl = item.url;
-    }
-  }
-}
-
 // Pure JS Base64 decoder (No regex, safe from Git Sync errors)
 function decodeBase64(input) {
   var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
@@ -161,47 +107,147 @@ function getDirectCdnUrl(url) {
   return url;
 }
 
-if (videoUrl) {
-  var directVideo = getDirectCdnUrl(videoUrl);
-  try {
-    Api.sendVideo({
-      video: directVideo,
-      supports_streaming: true
-    });
-    return;
-  } catch (videoErr) {
-    Api.sendMessage({
-      text: "🎬 <b>Video Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n<i>Telegram upload timed out. You can watch or download it directly below:</i>",
-      parse_mode: "HTML",
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: "▶️ Watch / Download Video", url: directVideo, style: "primary" }]
-        ]
+// Helper: extract all media items from HTML for Carousel/Album support
+function extractAllMediaFromHtml(htmlStr) {
+  var items = [];
+  if (!htmlStr) return items;
+  var parts = htmlStr.split("<a ");
+  for (var i = 1; i < parts.length; i++) {
+    var chunk = parts[i].split(">")[0];
+    var isVid = chunk.indexOf("Download Video") !== -1;
+    var isPhoto = chunk.indexOf("Download Photo") !== -1 || chunk.indexOf("Download Thumbnail") !== -1;
+    if (isVid || isPhoto) {
+      var hrefIdx = chunk.indexOf('href="');
+      var link = null;
+      if (hrefIdx !== -1) {
+        link = chunk.substring(hrefIdx + 6).split('"')[0];
+      } else {
+        var hrefSingleIdx = chunk.indexOf("href='");
+        if (hrefSingleIdx !== -1) {
+          link = chunk.substring(hrefSingleIdx + 6).split("'")[0];
+        }
       }
-    });
-    return;
+      if (link && link.indexOf("http") === 0) {
+        var duplicate = false;
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].url === link) {
+            duplicate = true;
+            break;
+          }
+        }
+        if (!duplicate) {
+          items.push({
+            type: isVid ? "video" : "photo",
+            url: link
+          });
+        }
+      }
+    }
+  }
+  return items;
+}
+
+// Helper: fallback to find any download link
+function findAnyLink(htmlStr) {
+  if (!htmlStr) return null;
+  var parts = htmlStr.split('href="');
+  for (var i = 1; i < parts.length; i++) {
+    var link = parts[i].split('"')[0];
+    if (link.indexOf("dl.snapcdn.app") !== -1 || link.indexOf(".mp4") !== -1) {
+      return link;
+    }
+  }
+  return null;
+}
+
+var allItems = [];
+
+// 1. Check data.media array (Custom API or multiple media objects)
+if (data.media && data.media.length > 0) {
+  for (var m = 0; m < data.media.length; m++) {
+    var it = data.media[m];
+    if (it && it.url) {
+      allItems.push({
+        type: it.type === "video" ? "video" : "photo",
+        url: it.url
+      });
+    }
   }
 }
 
-if (photoUrl) {
-  var directPhoto = getDirectCdnUrl(photoUrl);
-  try {
-    Api.sendPhoto({
-      photo: directPhoto
-    });
-    return;
-  } catch (photoErr) {
-    Api.sendMessage({
-      text: "📸 <b>Photo Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n<i>Telegram upload timed out. You can view or download it directly below:</i>",
-      parse_mode: "HTML",
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: "🖼️ View / Download Photo", url: directPhoto, style: "primary" }]
-        ]
-      }
-    });
-    return;
+// 2. Check HTML for Carousel / Album slides
+if (allItems.length === 0 && typeof data.data === "string") {
+  allItems = extractAllMediaFromHtml(data.data);
+}
+
+// 3. Fallback to direct video or image properties
+if (allItems.length === 0) {
+  var fallbackVideo = data.video || (data.data && typeof data.data === "object" && data.data.video);
+  var fallbackPhoto = data.image || (data.data && typeof data.data === "object" && data.data.image);
+  
+  if (fallbackVideo) allItems.push({ type: "video", url: fallbackVideo });
+  if (fallbackPhoto) allItems.push({ type: "photo", url: fallbackPhoto });
+}
+
+// 4. Final HTML link fallback
+if (allItems.length === 0 && typeof data.data === "string") {
+  var anyLink = findAnyLink(data.data);
+  if (anyLink) {
+    allItems.push({ type: "video", url: anyLink });
   }
+}
+
+if (allItems.length > 0) {
+  // Increment global and user total downloads counter
+  var totalDl = Bot.getProperty("total_downloads", 0);
+  Bot.setProperty("total_downloads", totalDl + 1, "integer");
+
+  if (user) {
+    var userDl = User.getProperty("downloads_count", 0);
+    User.setProperty("downloads_count", userDl + 1, "integer");
+  }
+
+  // Deliver all media (up to 10 items for multi-slide carousel albums)
+  for (var k = 0; k < Math.min(allItems.length, 10); k++) {
+    var item = allItems[k];
+    var directUrl = getDirectCdnUrl(item.url);
+
+    if (item.type === "video") {
+      try {
+        Api.sendVideo({
+          video: directUrl,
+          supports_streaming: true
+        });
+      } catch (videoErr) {
+        Api.sendMessage({
+          text: "🎬 <b>Video Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n<i>Telegram upload timed out. You can watch or download it directly below:</i>",
+          parse_mode: "HTML",
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: "▶️ Watch / Download Video", url: directUrl, style: "primary" }]
+            ]
+          }
+        });
+      }
+    } else {
+      try {
+        Api.sendPhoto({
+          photo: directUrl
+        });
+      } catch (photoErr) {
+        Api.sendMessage({
+          text: "📸 <b>Photo Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\n<i>Telegram upload timed out. You can view or download it directly below:</i>",
+          parse_mode: "HTML",
+          reply_markup: {
+            inline_keyboard: [
+              [{ text: "🖼️ View / Download Photo", url: directUrl, style: "primary" }]
+            ]
+          }
+        });
+      }
+    }
+  }
+  return;
 }
 
 Bot.sendMessage(customError, { parse_mode: "HTML" });

@@ -17,6 +17,7 @@ if (!message) {
 }
 
 let text = message.trim();
+let isGroup = chat && (chat.chat_type === "group" || chat.chat_type === "supergroup");
 
 // Check if user is in clone bot waiting state or sending email
 if (user) {
@@ -61,7 +62,10 @@ let isInstagram =
   text.indexOf("instagram.com/share/") !== -1;
 
 if (!isInstagram) {
-  Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/DgC2mm_tg5G/`");
+  // In groups, silently ignore non-Instagram chat messages
+  if (!isGroup) {
+    Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/DgC2mm_tg5G/`");
+  }
   return;
 }
 
@@ -87,11 +91,11 @@ for (let w = 0; w < words.length; w++) {
   }
 }
 
-// Check mandatory channels (both public & private)
+// Check mandatory channels for private chats (groups skip channel gate for smooth experience)
 let rawChannels = Bot.getProperty("channels", []);
 let isJoined = User.getProperty("channel_verified", false);
 
-if (rawChannels && rawChannels.length > 0 && !isJoined) {
+if (!isGroup && rawChannels && rawChannels.length > 0 && !isJoined) {
   let keyboard = [];
   let row = [];
 
@@ -131,7 +135,12 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
   return;
 }
 
-Bot.sendMessage("⏳ *Downloading media... Please wait!*");
+// Send loading message with auto-delete tracking
+Api.sendMessage({
+  text: "⏳ <i>Downloading media... Please wait!</i>",
+  parse_mode: "HTML",
+  on_result: "/save_status_msg"
+});
 
 let cleanUrl = targetUrl.split("?")[0];
 let customApi = Bot.getProperty("API_URL");

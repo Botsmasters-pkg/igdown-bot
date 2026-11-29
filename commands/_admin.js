@@ -18,6 +18,7 @@ if (!Bot.getProperty("ADMIN_ID")) {
 }
 
 let totalUsers = Bot.getProperty("total_users", 0);
+let totalDownloads = Bot.getProperty("total_downloads", 0);
 let channels = Bot.getProperty("channels", []);
 let apiUrl = Bot.getProperty("API_URL") || "Built-in High-Speed Engine (SnapVideo)";
 let defaultUsernames = "@codevexa @TOXIC_ADMINN";
@@ -61,6 +62,7 @@ let adminText =
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "🆔 <b>Admin ID:</b> <code>8710308658</code>\n" +
   "👥 <b>Total Registered Users:</b> <code>" + totalUsers + "</code>\n" +
+  "📥 <b>Total Downloads Served:</b> <code>" + totalDownloads + "</code>\n" +
   "📢 <b>Channels Active:</b> <code>" + channels.length + "</code> (📢 Public: " + publicCount + " | 🔒 Private: " + privateCount + ")\n" +
   "🛠️ <b>Maintenance Mode:</b> " + maintBadge + "\n" +
   "🌐 <b>API Engine:</b> <code>" + apiUrl + "</code>\n" +
