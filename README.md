@@ -30,12 +30,16 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
    * **Private Channels:** Add using custom `Title | Invite_Link` (e.g. `VIP Movies | https://t.me/+AbCd123`).
    * **2x2 Grid Buttons:** Clean "Join" buttons neatly arranged in a 2-column grid.
 2. **💬 Customizable Error & Support Message (`/error_settings`):**
-   * Set your custom error/support text, Telegram username (e.g. `@Toxic`), or website link directly from the Admin Panel.
-3. **📣 Broadcast System (`/broadcast`):**
+   * Default: `❌ Download Failed\nPlease try again later or send screenshot to @codevexa @TOXIC_ADMINN`
+   * Quickly change support usernames or full error text directly from the Admin Panel.
+3. **🎁 Instant Bot Clone / Transfer (`/41` & `/clone`):**
+   * Automatically install/transfer a copy of this bot to any Bots.Business user email via `BBAdmin.installBot`.
+   * Sends user stylish success message and notifies Admin with a Direct Message button!
+4. **📣 Broadcast System (`/broadcast`):**
    * Background delivery to all bot users via `Bot.runAll`.
-4. **📊 Database CSV Export (`/exportcsv`):**
+5. **📊 Database CSV Export (`/exportcsv`):**
    * One-click export of registered users (`Telegram_ID`, `Full_Name`, `Username`, `Join_Date`).
-5. **⚙️ High-Speed Built-in Engine:**
+6. **⚙️ High-Speed Built-in Engine:**
    * Works natively inside Bots.Business using high-speed API engine.
    * Clean video/photo delivery without unwanted button overlays.
    * Optional custom API support via `/setapi` if you ever want your own server.
@@ -58,7 +62,8 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 │   ├── _broadcast_item.js        # Background worker for broadcast delivery
 │   ├── _exportcsv.js             # /exportcsv (Export users as CSV)
 │   ├── _error_settings.js        # /error_settings (Custom error message configuration)
-│   ├── _set_error_msg.js         # /set_error_msg (Interactive error message changer)
+│   ├── _set_support_user.js      # /set_support_user (Quickly change support @usernames)
+│   ├── _set_error_msg.js         # /set_error_msg (Interactive full error message changer)
 │   ├── _reset_error_msg.js       # /reset_error_msg (Reset error message to default)
 │   ├── _api_settings.js          # /api_settings (API management panel)
 │   ├── _setapi.js                # /setapi (Interactive API URL changer)
@@ -68,10 +73,12 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 │   ├── _start.js                 # /start (Welcome menu with dynamic Admin button)
 │   ├── _help.js                  # /help (User guide)
 │   ├── _about.js                 # /about (Bot info)
+│   ├── _41.js                    # /41 (Instant bot clone to user email via BBAdmin)
+│   ├── _clone.js                 # /clone (Alias for /41)
 │   ├── _verify_join.js           # /verify_join (Channel verification button handler)
 │   ├── fallback.js               # * (Instagram link detector & 2x2 channel checker)
 │   ├── _on_download.js           # Built-in engine callback: sends clean video or photo to user
-│   └── _on_error.js              # Network error handler with custom message
+│   └── _on_error.js              # Network error handler with custom support message
 ├── .gitignore
 ├── LICENSE
 └── README.md
