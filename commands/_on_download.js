@@ -6,19 +6,19 @@ CMD*/
 
 let defaultUsernames = "@codevexa @TOXIC_ADMINN";
 let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
-let defaultErrorMsg = "❌ *Download Failed*\nPlease try again later or send screenshot to " + supportUsers;
+let defaultErrorMsg = "❌ <b>Download Failed</b>\nPlease try again later or send screenshot to " + supportUsers;
 let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
 if (typeof http_status !== "undefined" && http_status !== null) {
   var status = Number(http_status);
   if (status < 200 || status >= 300) {
-    Bot.sendMessage(customError);
+    Bot.sendMessage(customError, { parse_mode: "HTML" });
     return;
   }
 }
 
 if (!content) {
-  Bot.sendMessage(customError);
+  Bot.sendMessage(customError, { parse_mode: "HTML" });
   return;
 }
 
@@ -26,7 +26,7 @@ var data;
 try {
   data = JSON.parse(content);
 } catch (e) {
-  Bot.sendMessage(customError);
+  Bot.sendMessage(customError, { parse_mode: "HTML" });
   return;
 }
 
@@ -43,12 +43,12 @@ if (data.mess) {
     }
   }
   cleanMess = cleanMess.trim();
-  Bot.sendMessage("❌ " + cleanMess + "\n\n" + customError);
+  Bot.sendMessage("❌ " + cleanMess + "\n\n" + customError, { parse_mode: "HTML" });
   return;
 }
 
 if (data.error) {
-  Bot.sendMessage("❌ " + data.error + "\n\n" + customError);
+  Bot.sendMessage("❌ " + data.error + "\n\n" + customError, { parse_mode: "HTML" });
   return;
 }
 
@@ -124,22 +124,49 @@ if (!videoUrl && !photoUrl && data.media && data.media.length > 0) {
 }
 
 if (videoUrl) {
-  Api.sendVideo({
-    video: videoUrl,
-    caption: "🎬 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
-    parse_mode: "Markdown",
-    supports_streaming: true
-  });
-  return;
+  try {
+    Api.sendVideo({
+      video: videoUrl,
+      caption: "🎬 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
+      parse_mode: "HTML",
+      supports_streaming: true
+    });
+    return;
+  } catch (videoErr) {
+    // If Telegram server upload times out for heavy files, fallback to direct watch button
+    Api.sendMessage({
+      text: "🎬 <b>Video Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\nTelegram upload timed out. You can watch or download it directly below:",
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "▶️ Watch / Download Video", url: videoUrl, style: "primary" }]
+        ]
+      }
+    });
+    return;
+  }
 }
 
 if (photoUrl) {
-  Api.sendPhoto({
-    photo: photoUrl,
-    caption: "📸 *Downloaded Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
-    parse_mode: "Markdown"
-  });
-  return;
+  try {
+    Api.sendPhoto({
+      photo: photoUrl,
+      caption: "📸 <b>Downloaded Successfully!</b>\n━━━━━━━━━━━━━━━━━━━━━\n⚡ Fast Instagram Downloader",
+      parse_mode: "HTML"
+    });
+    return;
+  } catch (photoErr) {
+    Api.sendMessage({
+      text: "📸 <b>Photo Ready!</b>\n━━━━━━━━━━━━━━━━━━━━━\nTelegram upload timed out. You can view or download it directly below:",
+      parse_mode: "HTML",
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: "🖼️ View / Download Photo", url: photoUrl, style: "primary" }]
+        ]
+      }
+    });
+    return;
+  }
 }
 
-Bot.sendMessage(customError);
+Bot.sendMessage(customError, { parse_mode: "HTML" });

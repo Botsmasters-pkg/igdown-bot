@@ -37,6 +37,22 @@ if (text.startsWith("/")) {
   return;
 }
 
+// Maintenance Mode check for regular users
+let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
+let isAdmin = user && (user.telegramid == adminId || user.telegramid == 8710308658);
+let isMaint = Bot.getProperty("maintenance_mode", false);
+
+if (isMaint && !isAdmin) {
+  Bot.sendMessage(
+    "🛠️ <b>Bot Under Maintenance</b>\n" +
+    "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "We are currently upgrading our servers to give you a faster and smoother download experience!\n\n" +
+    "⏳ <i>Please check back in a little while. Thank you for your patience!</i>",
+    { parse_mode: "HTML" }
+  );
+  return;
+}
+
 // Check if message contains an Instagram link
 let isInstagram = 
   text.indexOf("instagram.com/reel/") !== -1 ||
@@ -91,12 +107,12 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
   keyboard.push([{ text: "✅ Joined", callback_data: "/verify_join", style: "success" }]);
 
   Api.sendMessage({
-    text: "👑 *MANDATORY CHANNEL SUBSCRIPTION*\n" +
+    text: "👑 <b>MANDATORY CHANNEL SUBSCRIPTION</b>\n" +
           "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-          "⚡ *Unlock High-Speed Instagram Downloads*\n\n" +
+          "⚡ <b>Unlock High-Speed Instagram Downloads</b>\n\n" +
           "To download media from this bot, please join our official partner channels below:\n\n" +
-          "👇 *Tap 'Join' for each channel, then tap 'Joined' to continue:*",
-    parse_mode: "Markdown",
+          "👇 <b>Tap 'Join' for each channel, then tap 'Joined' to continue:</b>",
+    parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: keyboard
     }

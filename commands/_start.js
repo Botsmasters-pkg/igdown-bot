@@ -4,6 +4,23 @@
   need_reply: false
 CMD*/
 
+if (!user) return;
+
+let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
+let isAdmin = (user.telegramid == adminId || user.telegramid == 8710308658);
+let isMaint = Bot.getProperty("maintenance_mode", false);
+
+if (isMaint && !isAdmin) {
+  Bot.sendMessage(
+    "🛠️ <b>Bot Under Maintenance</b>\n" +
+    "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "We are currently upgrading our systems to provide you with a faster download experience!\n\n" +
+    "⏳ <i>Please check back in a little while. Thank you for your patience!</i>",
+    { parse_mode: "HTML" }
+  );
+  return;
+}
+
 let name = user.first_name || "Friend";
 
 let text = 
@@ -22,8 +39,7 @@ let buttons = [
   ]
 ];
 
-let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
-if (user.telegramid == adminId || user.telegramid == 8710308658) {
+if (isAdmin) {
   buttons.push([{ text: "👑 Pro Admin Panel", callback_data: "/admin", style: "success" }]);
 }
 

@@ -25,23 +25,26 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 * **Interactive Dashboard:** 100% button-driven navigation for all admin operations.
 
 ### 🌟 Key Features:
-1. **📢 Public & Private Channels (Force Join):**
+1. **🛠️ Maintenance Mode (ON/OFF Toggle):**
+   * Turn Maintenance Mode ON with 1 click when upgrading or fixing your bot.
+   * Users receive a polite maintenance notice while Admin (`8710308658`) maintains full access.
+2. **📢 Public & Private Channels (Force Join):**
    * **Public Channels:** Add using `@username` (e.g. `@mychannel`).
    * **Private Channels:** Add using custom `Title | Invite_Link` (e.g. `VIP Movies | https://t.me/+AbCd123`).
-   * **2x2 Grid Buttons:** Clean "Join" buttons neatly arranged in a 2-column grid.
-2. **💬 Customizable Error & Support Message (`/error_settings`):**
+   * **2x2 Grid Buttons:** Clean "Join" buttons with `style: "primary"` and `style: "success"`.
+3. **💬 Customizable Error & Support Message (`/error_settings`):**
    * Default: `❌ Download Failed\nPlease try again later or send screenshot to @codevexa @TOXIC_ADMINN`
    * Quickly change support usernames or full error text directly from the Admin Panel.
-3. **🎁 Instant Bot Clone / Transfer (`/41` & `/clone`):**
+4. **🎁 Instant Bot Clone / Transfer (`/41` & `/clone`):**
    * Automatically install/transfer a copy of this bot to any Bots.Business user email via `BBAdmin.installBot`.
    * Sends user stylish success message and notifies Admin with a Direct Message button!
-4. **📣 Broadcast System (`/broadcast`):**
+5. **📣 Broadcast System (`/broadcast`):**
    * Background delivery to all bot users via `Bot.runAll`.
-5. **📊 Database CSV Export (`/exportcsv`):**
+6. **📊 Database CSV Export (`/exportcsv`):**
    * One-click export of registered users (`Telegram_ID`, `Full_Name`, `Username`, `Join_Date`).
-6. **⚙️ High-Speed Built-in Engine:**
+7. **⚙️ High-Speed Built-in Engine:**
    * Works natively inside Bots.Business using high-speed API engine.
-   * Clean video/photo delivery without unwanted button overlays.
+   * Clean video/photo delivery with timeout-protection fallback.
    * Optional custom API support via `/setapi` if you ever want your own server.
 
 ---
@@ -53,10 +56,11 @@ A production-ready **Instagram Media Downloader Bot** built entirely for **[Bots
 ├── commands/                     # Pure BJS Bot Commands
 │   ├── @.js                      # Global pre-handler (Auto-tracks all users & stats)
 │   ├── _admin.js                 # /admin (Pro Admin Control Panel dashboard)
+│   ├── _toggle_maintenance.js    # /toggle_maintenance (Toggle maintenance mode ON/OFF)
 │   ├── _channels.js              # /channels (Channels Manager with delete buttons)
 │   ├── _addchannel.js            # /addchannel (Channel type selection menu)
-│   ├── _add_public_channel.js    # /add_public_channel (Interactive prompt for @username)
-│   ├── _add_private_channel.js   # /add_private_channel (Interactive prompt for Title | Link)
+│   ├── _add_public_channel.js    # /add_public_channel (Smart prompt for @username or link)
+│   ├── _add_private_channel.js   # /add_private_channel (Smart prompt for private invite link)
 │   ├── _delchannel.js            # /delchannel (Remove channel by index/name)
 │   ├── _broadcast.js             # /broadcast (Interactive broadcast announcement)
 │   ├── _broadcast_item.js        # Background worker for broadcast delivery

@@ -4,6 +4,11 @@
   need_reply: false
 CMD*/
 
+// Guard against background tasks or webhooks where user is undefined
+if (!user) {
+  return;
+}
+
 // Track user registration for Stats, Broadcast, and CSV Export
 let isKnown = User.getProperty("is_registered");
 if (!isKnown) {

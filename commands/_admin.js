@@ -4,10 +4,12 @@
   need_reply: false
 CMD*/
 
+if (!user) return;
+
 let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
 
 if (user.telegramid != adminId && user.telegramid != 8710308658) {
-  Bot.sendMessage("⛔ *Access Denied!* You are not authorized to access the Admin Panel.");
+  Bot.sendMessage("⛔ <b>Access Denied!</b> You are not authorized to access the Admin Panel.", { parse_mode: "HTML" });
   return;
 }
 
@@ -20,6 +22,7 @@ let channels = Bot.getProperty("channels", []);
 let apiUrl = Bot.getProperty("API_URL") || "Built-in High-Speed Engine (SnapVideo)";
 let defaultUsernames = "@codevexa @TOXIC_ADMINN";
 let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
+let isMaint = Bot.getProperty("maintenance_mode", false);
 
 // Count public vs private
 let publicCount = 0;
@@ -33,16 +36,23 @@ for (let i = 0; i < channels.length; i++) {
   }
 }
 
+let maintBadge = isMaint ? "🔴 <b>ON</b> (Bot Paused for Users)" : "🟢 <b>OFF</b> (Live & Active)";
+
 let adminText = 
-  "👑 *PRO ADMIN CONTROL PANEL*\n" +
+  "👑 <b>PRO ADMIN CONTROL PANEL</b>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "🆔 *Admin ID:* `8710308658`\n" +
-  "👥 *Total Registered Users:* `" + totalUsers + "`\n" +
-  "📢 *Channels Active:* `" + channels.length + "` (📢 Public: " + publicCount + " | 🔒 Private: " + privateCount + ")\n" +
-  "🌐 *API Engine:*\n`" + apiUrl + "`\n" +
-  "👤 *Support Handle(s):*\n`" + supportUsers + "`\n" +
+  "🆔 <b>Admin ID:</b> <code>8710308658</code>\n" +
+  "👥 <b>Total Registered Users:</b> <code>" + totalUsers + "</code>\n" +
+  "📢 <b>Channels Active:</b> <code>" + channels.length + "</code> (📢 Public: " + publicCount + " | 🔒 Private: " + privateCount + ")\n" +
+  "🛠️ <b>Maintenance Mode:</b> " + maintBadge + "\n" +
+  "🌐 <b>API Engine:</b> <code>" + apiUrl + "</code>\n" +
+  "👤 <b>Support Handle(s):</b> <code>" + supportUsers + "</code>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "⚡ *Control Center — Choose an action below:*";
+  "⚡ <b>Control Center — Choose an action below:</b>";
+
+let maintBtn = isMaint 
+  ? { text: "🟢 Turn Maintenance OFF", callback_data: "/toggle_maintenance", style: "success" }
+  : { text: "🔴 Turn Maintenance ON", callback_data: "/toggle_maintenance", style: "danger" };
 
 let keyboard = [
   [
@@ -54,18 +64,21 @@ let keyboard = [
     { text: "🔒 Add Private Channel", callback_data: "/add_private_channel", style: "success" }
   ],
   [
-    { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" },
+    maintBtn,
     { text: "📊 Export Users CSV", callback_data: "/exportcsv", style: "primary" }
   ],
   [
-    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" },
+    { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" },
+    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" }
+  ],
+  [
     { text: "🔄 Refresh Stats", callback_data: "/admin", style: "success" }
   ]
 ];
 
 Api.sendMessage({
   text: adminText,
-  parse_mode: "Markdown",
+  parse_mode: "HTML",
   reply_markup: {
     inline_keyboard: keyboard
   }

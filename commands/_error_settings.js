@@ -4,29 +4,31 @@
   need_reply: false
 CMD*/
 
+if (!user) return;
+
 let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
 if (user.telegramid != adminId && user.telegramid != 8710308658) {
-  Bot.sendMessage("⛔ *Access Denied!*");
+  Bot.sendMessage("⛔ <b>Access Denied!</b>", { parse_mode: "HTML" });
   return;
 }
 
 let defaultUsernames = "@codevexa @TOXIC_ADMINN";
 let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
-let defaultErrorMsg = "❌ *Download Failed*\nPlease try again later or send screenshot to " + supportUsers;
+let defaultErrorMsg = "❌ <b>Download Failed</b>\nPlease try again later or send screenshot to " + supportUsers;
 let errorMsg = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
 let text = 
-  "💬 *ERROR & SUPPORT SETTINGS*\n" +
+  "💬 <b>ERROR &amp; SUPPORT SETTINGS</b>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "📌 *Active Message shown to users on error:*\n\n" +
+  "📌 <b>Active Message shown to users on error:</b>\n\n" +
   errorMsg + "\n\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "👤 *Current Support Handle(s):* `" + supportUsers + "`\n\n" +
-  "⚡ *Choose what you want to edit:*";
+  "👤 <b>Current Support Handle(s):</b> <code>" + supportUsers + "</code>\n\n" +
+  "⚡ <b>Choose what you want to edit:</b>";
 
 Api.sendMessage({
   text: text,
-  parse_mode: "Markdown",
+  parse_mode: "HTML",
   reply_markup: {
     inline_keyboard: [
       [{ text: "✏️ Change Support Username(s)", callback_data: "/set_support_user", style: "primary" }],

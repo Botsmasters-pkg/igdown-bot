@@ -7,6 +7,16 @@ CMD*/
 if (!user) return;
 
 var ADMIN_ID = Bot.getProperty("ADMIN_ID") || 8710308658;
+var isAdmin = (user.telegramid == ADMIN_ID || user.telegramid == 8710308658);
+var isMaint = Bot.getProperty("maintenance_mode", false);
+
+if (isMaint && !isAdmin) {
+  Bot.sendMessage(
+    "🛠️ <b>Bot Under Maintenance</b>\n━━━━━━━━━━━━━━━━━━━━━━━━━\nBot cloning is temporarily paused during system maintenance. Please try again soon!",
+    { parse_mode: "HTML" }
+  );
+  return;
+}
 
 // ===== OFFICIAL CHANNEL =====
 var CHANNEL = Bot.getProperty("official_channel") || "@codevexa";
@@ -107,7 +117,7 @@ Api.sendMessage({
   parse_mode: "HTML",
   reply_markup: {
     inline_keyboard: [[
-      { text: "✉️ Direct Message User", url: uDirectUrl }
+      { text: "✉️ Direct Message User", url: uDirectUrl, style: "primary" }
     ]]
   }
 });
