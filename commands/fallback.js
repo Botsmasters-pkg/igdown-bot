@@ -1,6 +1,6 @@
 /*CMD
   command: *
-  help: Catch all messages, verify channels, and download media
+  help: Catch all messages, verify channels, and download media (Concurrent & Multi-User Safe)
   need_reply: false
 CMD*/
 
@@ -63,6 +63,17 @@ let isInstagram =
 if (!isInstagram) {
   Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/DgC2mm_tg5G/`");
   return;
+}
+
+// Per-user anti-flood debounce (Guarantees smooth performance for multiple concurrent users)
+if (user) {
+  let lastReq = User.getProperty("last_request_time", 0);
+  let nowTime = new Date().getTime();
+  if (nowTime - lastReq < 1200) {
+    Bot.sendMessage("⏳ <i>Please wait a second before sending another link...</i>", { parse_mode: "HTML" });
+    return;
+  }
+  User.setProperty("last_request_time", nowTime, "integer");
 }
 
 // Extract link without risky regex

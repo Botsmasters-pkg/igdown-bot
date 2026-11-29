@@ -38,7 +38,7 @@ for (let i = 0; i < channels.length; i++) {
 
 let maintBadge = isMaint ? "🔴 <b>ON</b> (Bot Paused for Users)" : "🟢 <b>OFF</b> (Live & Active)";
 
-let adminText = 
+let adminText =
   "👑 <b>PRO ADMIN CONTROL PANEL</b>\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "🆔 <b>Admin ID:</b> <code>8710308658</code>\n" +
