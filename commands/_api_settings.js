@@ -19,16 +19,16 @@ let text =
   "📌 *Status:* Active & Working natively in Bots.Business\n" +
   "⚡ *No external Vercel or server required!*\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "If you want to use a custom API backend, tap *Change API URL* below, or tap *Reset to Built-in* to use the default engine.";
+  "If you want to use a custom API backend, tap *Change to Custom API* below, or tap *Reset to Built-in* to use the default engine.";
 
 Api.sendMessage({
   text: text,
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "✏️ Change to Custom API", callback_data: "/setapi" }],
-      [{ text: "🔄 Reset to Built-in Engine", callback_data: "/resetapi" }],
-      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
+      [{ text: "✏️ Change to Custom API", callback_data: "/setapi", style: "primary" }],
+      [{ text: "🔄 Reset to Built-in Engine", callback_data: "/resetapi", style: "danger" }],
+      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin", style: "success" }]
     ]
   }
 });

@@ -32,7 +32,7 @@ Api.sendMessage({
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
+      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin", style: "success" }]
     ]
   }
 });

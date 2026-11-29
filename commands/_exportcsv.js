@@ -18,7 +18,7 @@ if (!users || users.length === 0) {
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: [
-        [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+        [{ text: "🔙 Back to Admin", callback_data: "/admin", style: "primary" }]
       ]
     }
   });
@@ -53,8 +53,8 @@ Api.sendMessage({
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "🔄 Refresh CSV", callback_data: "/exportcsv" }],
-      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
+      [{ text: "🔄 Refresh CSV", callback_data: "/exportcsv", style: "primary" }],
+      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin", style: "success" }]
     ]
   }
 });

@@ -46,22 +46,20 @@ let adminText =
 
 let keyboard = [
   [
-    { text: "📢 Channels Manager", callback_data: "/channels" }
+    { text: "📢 Channels Manager", callback_data: "/channels", style: "primary" },
+    { text: "📣 Broadcast Message", callback_data: "/broadcast", style: "primary" }
   ],
   [
-    { text: "➕ Add Public Channel", callback_data: "/add_public_channel" },
-    { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
+    { text: "➕ Add Public Channel", callback_data: "/add_public_channel", style: "success" },
+    { text: "🔒 Add Private Channel", callback_data: "/add_private_channel", style: "success" }
   ],
   [
-    { text: "📣 Broadcast Message", callback_data: "/broadcast" },
-    { text: "📊 Export Users CSV", callback_data: "/exportcsv" }
+    { text: "💬 Support Msg Settings", callback_data: "/error_settings", style: "primary" },
+    { text: "📊 Export Users CSV", callback_data: "/exportcsv", style: "primary" }
   ],
   [
-    { text: "💬 Error & Support Settings", callback_data: "/error_settings" },
-    { text: "⚙️ API Engine Settings", callback_data: "/api_settings" }
-  ],
-  [
-    { text: "🔄 Refresh Stats", callback_data: "/admin" }
+    { text: "⚙️ API Engine Settings", callback_data: "/api_settings", style: "primary" },
+    { text: "🔄 Refresh Stats", callback_data: "/admin", style: "success" }
   ]
 ];
 

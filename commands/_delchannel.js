@@ -54,8 +54,8 @@ Api.sendMessage({
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "📢 View Channels List", callback_data: "/channels" }],
-      [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+      [{ text: "📢 View Channels List", callback_data: "/channels", style: "primary" }],
+      [{ text: "🔙 Back to Admin", callback_data: "/admin", style: "success" }]
     ]
   }
 });

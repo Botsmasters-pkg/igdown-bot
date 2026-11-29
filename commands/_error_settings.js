@@ -29,10 +29,10 @@ Api.sendMessage({
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "✏️ Change Support Username(s)", callback_data: "/set_support_user" }],
-      [{ text: "📝 Change Full Error Text", callback_data: "/set_error_msg" }],
-      [{ text: "🔄 Reset to Default", callback_data: "/reset_error_msg" }],
-      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
+      [{ text: "✏️ Change Support Username(s)", callback_data: "/set_support_user", style: "primary" }],
+      [{ text: "📝 Change Full Error Text", callback_data: "/set_error_msg", style: "primary" }],
+      [{ text: "🔄 Reset to Default", callback_data: "/reset_error_msg", style: "danger" }],
+      [{ text: "🔙 Back to Admin Panel", callback_data: "/admin", style: "success" }]
     ]
   }
 });

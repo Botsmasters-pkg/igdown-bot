@@ -30,16 +30,16 @@ for (let i = 0; i < rawChannels.length; i++) {
 
 if (channels.length === 0) {
   Api.sendMessage({
-    text: "📢 *CHANNELS MANAGER*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n❌ *No mandatory channels added yet.*\n\nUsers can download media directly without joining any channel.\nAdd a channel below to enable force-join protection!",
+    text: "📢 *CHANNELS MANAGER*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n❌ *No mandatory channels added yet.*\n\nUsers can download media directly without joining any channel.\nAdd a Public or Private channel below to enable force-join protection!",
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: [
         [
-          { text: "➕ Add Public Channel", callback_data: "/add_public_channel" },
-          { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
+          { text: "➕ Add Public Channel", callback_data: "/add_public_channel", style: "primary" },
+          { text: "🔒 Add Private Channel", callback_data: "/add_private_channel", style: "success" }
         ],
         [
-          { text: "🔙 Back to Admin", callback_data: "/admin" }
+          { text: "🔙 Back to Admin", callback_data: "/admin", style: "primary" }
         ]
       ]
     }
@@ -61,17 +61,17 @@ for (let i = 0; i < channels.length; i++) {
   text += "   🔗 `" + ch.link + "`\n\n";
 
   buttons.push([
-    { text: "❌ Delete " + icon + " " + ch.name, callback_data: "/delchannel " + i }
+    { text: "❌ Delete " + icon + " " + ch.name, callback_data: "/delchannel " + i, style: "danger" }
   ]);
 }
 
 buttons.push([
-  { text: "➕ Add Public", callback_data: "/add_public_channel" },
-  { text: "🔒 Add Private", callback_data: "/add_private_channel" }
+  { text: "➕ Add Public Channel", callback_data: "/add_public_channel", style: "primary" },
+  { text: "🔒 Add Private Channel", callback_data: "/add_private_channel", style: "success" }
 ]);
 
 buttons.push([
-  { text: "🔙 Back to Admin Panel", callback_data: "/admin" }
+  { text: "🔙 Back to Admin Panel", callback_data: "/admin", style: "primary" }
 ]);
 
 text += "━━━━━━━━━━━━━━━━━━━━━━━━━\n👇 *Tap any channel below to delete it:*";

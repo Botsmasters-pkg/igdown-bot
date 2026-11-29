@@ -19,47 +19,43 @@ if (!input || input === "/cancel") {
   return;
 }
 
-if (!input.startsWith("@")) {
-  Bot.sendMessage("❌ Channel username must start with `@` (e.g. `@mychannel`).\n\nPlease try again or send /cancel.");
-  Bot.run({ command: "/add_public_channel" });
-  return;
+// Clean input
+let clean = input;
+if (clean.startsWith("https://t.me/")) {
+  clean = clean.replace("https://t.me/", "");
+} else if (clean.startsWith("http://t.me/")) {
+  clean = clean.replace("http://t.me/", "");
 }
 
-let clean = input.replace("@", "");
-let channelObj = {
-  type: "public",
-  name: input,
-  link: "https://t.me/" + clean
-};
+let isPrivate = clean.startsWith("+") || clean.indexOf("joinchat") !== -1;
+let chObj;
+
+if (isPrivate) {
+  chObj = {
+    type: "private",
+    name: "Private Channel",
+    link: "https://t.me/" + clean
+  };
+} else {
+  let uName = clean.startsWith("@") ? clean : "@" + clean.replace("@", "");
+  chObj = {
+    type: "public",
+    name: uName,
+    link: "https://t.me/" + uName.replace("@", "")
+  };
+}
 
 let rawChannels = Bot.getProperty("channels", []);
-let exists = false;
-
-for (let i = 0; i < rawChannels.length; i++) {
-  let c = rawChannels[i];
-  let cName = typeof c === "string" ? c : c.name;
-  if (cName.toLowerCase() === input.toLowerCase()) {
-    exists = true;
-    break;
-  }
-}
-
-if (exists) {
-  Bot.sendMessage("⚠️ Channel `" + input + "` is already in the list!");
-  Bot.run({ command: "/channels" });
-  return;
-}
-
-rawChannels.push(channelObj);
+rawChannels.push(chObj);
 Bot.setProperty("channels", rawChannels, "json");
 
 Api.sendMessage({
-  text: "✅ *Public Channel Added Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n📢 *Name:* `" + input + "`\n🔗 *Link:* `https://t.me/" + clean + "`\n\nUsers must join this channel before downloading media.",
+  text: "✅ *Channel Added Successfully!*\n━━━━━━━━━━━━━━━━━━━━━\n📢 *Name:* `" + chObj.name + "`\n🔗 *Link:* `" + chObj.link + "`\n\nUsers must join this channel before downloading media.",
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "📢 View Channels List", callback_data: "/channels" }],
-      [{ text: "🔙 Back to Admin", callback_data: "/admin" }]
+      [{ text: "📢 View Channels List", callback_data: "/channels", style: "primary" }],
+      [{ text: "🔙 Back to Admin", callback_data: "/admin", style: "success" }]
     ]
   }
 });

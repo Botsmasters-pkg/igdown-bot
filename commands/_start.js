@@ -17,14 +17,14 @@ let text =
 
 let buttons = [
   [
-    { text: "📖 Help", callback_data: "/help" },
-    { text: "ℹ️ About", callback_data: "/about" }
+    { text: "📖 Help", callback_data: "/help", style: "primary" },
+    { text: "ℹ️ About", callback_data: "/about", style: "primary" }
   ]
 ];
 
 let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;
 if (user.telegramid == adminId || user.telegramid == 8710308658) {
-  buttons.push([{ text: "👑 Admin Panel", callback_data: "/admin" }]);
+  buttons.push([{ text: "👑 Pro Admin Panel", callback_data: "/admin", style: "success" }]);
 }
 
 Api.sendMessage({

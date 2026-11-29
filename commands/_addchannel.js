@@ -14,8 +14,8 @@ let text =
   "➕ *ADD MANDATORY CHANNEL*\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "What type of channel do you want to add?\n\n" +
-  "• 📢 *Public Channel:* Uses public `@username`.\n" +
-  "• 🔒 *Private Channel:* Uses custom Title and Invite Link.\n" +
+  "• 📢 *Public Channel:* Uses public `@username` (or `https://t.me/channel`)\n" +
+  "• 🔒 *Private Channel:* Uses private invite link (`https://t.me/+...`)\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "👇 *Select an option:*";
 
@@ -25,12 +25,12 @@ Api.sendMessage({
   reply_markup: {
     inline_keyboard: [
       [
-        { text: "📢 Add Public Channel", callback_data: "/add_public_channel" },
-        { text: "🔒 Add Private Channel", callback_data: "/add_private_channel" }
+        { text: "📢 Add Public Channel", callback_data: "/add_public_channel", style: "primary" },
+        { text: "🔒 Add Private Channel", callback_data: "/add_private_channel", style: "success" }
       ],
       [
-        { text: "🔙 Back to Channels", callback_data: "/channels" },
-        { text: "👑 Admin Panel", callback_data: "/admin" }
+        { text: "🔙 Back to Channels", callback_data: "/channels", style: "primary" },
+        { text: "👑 Admin Panel", callback_data: "/admin", style: "primary" }
       ]
     ]
   }

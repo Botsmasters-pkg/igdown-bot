@@ -73,8 +73,8 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
     let chName = typeof ch === "string" ? ch : ch.name;
     let chLink = ch.link || ("https://t.me/" + chName.replace("@", ""));
 
-    // Button text is strictly 'Join' in 2x2 grid
-    row.push({ text: "Join", url: chLink });
+    // Pro Primary styled 2x2 buttons
+    row.push({ text: "Join", url: chLink, style: "primary" });
 
     if (row.length === 2) {
       keyboard.push(row);
@@ -87,10 +87,15 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
   }
 
   User.setProperty("pending_link", targetUrl, "string");
-  keyboard.push([{ text: "✅ Joined", callback_data: "/verify_join" }]);
+  // Pro Success styled verification button
+  keyboard.push([{ text: "✅ Joined", callback_data: "/verify_join", style: "success" }]);
 
   Api.sendMessage({
-    text: "⚠️ *Mandatory Channel Subscription*\n━━━━━━━━━━━━━━━━━━━━━━━━━\nTo download media from this bot, please join our official channel(s) first:\n\nOnce you join, tap *Joined* below!",
+    text: "👑 *MANDATORY CHANNEL SUBSCRIPTION*\n" +
+          "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+          "⚡ *Unlock High-Speed Instagram Downloads*\n\n" +
+          "To download media from this bot, please join our official partner channels below:\n\n" +
+          "👇 *Tap 'Join' for each channel, then tap 'Joined' to continue:*",
     parse_mode: "Markdown",
     reply_markup: {
       inline_keyboard: keyboard
