@@ -18,7 +18,8 @@ if (!Bot.getProperty("ADMIN_ID")) {
 let totalUsers = Bot.getProperty("total_users", 0);
 let channels = Bot.getProperty("channels", []);
 let apiUrl = Bot.getProperty("API_URL") || "Built-in High-Speed Engine (SnapVideo)";
-let customError = Bot.getProperty("custom_error_msg") || "Default Support Message";
+let defaultUsernames = "@codevexa @TOXIC_ADMINN";
+let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
 
 // Count public vs private
 let publicCount = 0;
@@ -39,7 +40,7 @@ let adminText =
   "👥 *Total Registered Users:* `" + totalUsers + "`\n" +
   "📢 *Channels Active:* `" + channels.length + "` (📢 Public: " + publicCount + " | 🔒 Private: " + privateCount + ")\n" +
   "🌐 *API Engine:*\n`" + apiUrl + "`\n" +
-  "💬 *Error / Support Msg:*\n`" + (customError.length > 50 ? customError.substring(0, 50) + "..." : customError) + "`\n" +
+  "👤 *Support Handle(s):*\n`" + supportUsers + "`\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
   "⚡ *Control Center — Choose an action below:*";
 
@@ -56,7 +57,7 @@ let keyboard = [
     { text: "📊 Export Users CSV", callback_data: "/exportcsv" }
   ],
   [
-    { text: "💬 Error Message Settings", callback_data: "/error_settings" },
+    { text: "💬 Error & Support Settings", callback_data: "/error_settings" },
     { text: "⚙️ API Engine Settings", callback_data: "/api_settings" }
   ],
   [

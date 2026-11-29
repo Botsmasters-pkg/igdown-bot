@@ -10,23 +10,27 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
   return;
 }
 
-let defaultErrorMsg = "⚠️ *Download Failed!*\n\nPlease try again later or contact @Toxic if you face any issues.";
+let defaultUsernames = "@codevexa @TOXIC_ADMINN";
+let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
+let defaultErrorMsg = "❌ *Download Failed*\nPlease try again later or send screenshot to " + supportUsers;
 let errorMsg = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
 let text = 
-  "💬 *ERROR & SUPPORT MESSAGE SETTINGS*\n" +
+  "💬 *ERROR & SUPPORT SETTINGS*\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "Current message shown to users when download fails or error occurs:\n\n" +
+  "📌 *Active Message shown to users on error:*\n\n" +
   errorMsg + "\n\n" +
   "━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
-  "You can change this message, website, or username (e.g. @Toxic) anytime using the button below:";
+  "👤 *Current Support Handle(s):* `" + supportUsers + "`\n\n" +
+  "⚡ *Choose what you want to edit:*";
 
 Api.sendMessage({
   text: text,
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
-      [{ text: "✏️ Change Error Message", callback_data: "/set_error_msg" }],
+      [{ text: "✏️ Change Support Username(s)", callback_data: "/set_support_user" }],
+      [{ text: "📝 Change Full Error Text", callback_data: "/set_error_msg" }],
       [{ text: "🔄 Reset to Default", callback_data: "/reset_error_msg" }],
       [{ text: "🔙 Back to Admin Panel", callback_data: "/admin" }]
     ]

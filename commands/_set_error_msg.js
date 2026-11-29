@@ -2,7 +2,7 @@
   command: /set_error_msg
   help: Set custom error and support message
   need_reply: true
-  answer: 💬 *Set Custom Error / Support Message*\n━━━━━━━━━━━━━━━━━━━━━\nPlease enter the new message shown to users when a download error occurs.\n\n*Example:*\n`⚠️ Please try again later and send a screenshot to website or @Toxic`\n\nSend /cancel to keep current message.
+  answer: 💬 *Set Custom Error / Support Message*\n━━━━━━━━━━━━━━━━━━━━━\nPlease enter the full custom message shown to users when a download error occurs.\n\n*Default:*\n`❌ Download Failed\nPlease try again later or send screenshot to @codevexa @TOXIC_ADMINN`\n\nSend /cancel to keep current message.
 CMD*/
 
 let adminId = Bot.getProperty("ADMIN_ID") || 8710308658;

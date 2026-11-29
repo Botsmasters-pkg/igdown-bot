@@ -4,7 +4,9 @@
   need_reply: false
 CMD*/
 
-let defaultErrorMsg = "⚠️ *Download Failed!*\n\nPlease try again later or contact support if the issue persists.";
+let defaultUsernames = "@codevexa @TOXIC_ADMINN";
+let supportUsers = Bot.getProperty("support_usernames") || defaultUsernames;
+let defaultErrorMsg = "❌ *Download Failed*\nPlease try again later or send screenshot to " + supportUsers;
 let customError = Bot.getProperty("custom_error_msg") || defaultErrorMsg;
 
 if (typeof http_status !== "undefined" && http_status !== null) {

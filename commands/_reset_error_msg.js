@@ -11,9 +11,12 @@ if (user.telegramid != adminId && user.telegramid != 8710308658) {
 }
 
 Bot.setProperty("custom_error_msg", null, "string");
+Bot.setProperty("support_usernames", null, "string");
+
+let defaultMsg = "❌ *Download Failed*\nPlease try again later or send screenshot to @codevexa @TOXIC_ADMINN";
 
 Api.sendMessage({
-  text: "✅ *Error Message Reset to Default Successfully!*\n\nDefault: `⚠️ Download Failed! Please try again later or contact support if the issue persists.`",
+  text: "✅ *Reset to Default Successfully!*\n\nDefault message:\n" + defaultMsg,
   parse_mode: "Markdown",
   reply_markup: {
     inline_keyboard: [
