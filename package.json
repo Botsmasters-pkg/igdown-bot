@@ -1,0 +1,8 @@
+{
+  "name": "igdown-bot-api",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "snapsave-media-downloader": "^2.5.1"
+  }
+}

@@ -23,7 +23,7 @@ let isInstagram =
   text.indexOf("instagram.com/share/") !== -1;
 
 if (!isInstagram) {
-  Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/Dd_qQeuJpcU/`");
+  Bot.sendMessage("❌ Please send a valid *Instagram* link.\n\n*Example:*\n`https://www.instagram.com/reel/DgC2mm_tg5G/`");
   return;
 }
 
@@ -61,26 +61,24 @@ if (rawChannels && rawChannels.length > 0 && !isJoined) {
   return;
 }
 
+let apiUrl = Bot.getProperty("API_URL");
+
+if (!apiUrl) {
+  Bot.sendMessage(
+    "⚠️ *API Backend Not Configured!*\n━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+    "Admin needs to set the download API backend URL using:\n`/setapi https://your-vercel-domain.vercel.app/api`\n\n" +
+    "Please contact the Bot Admin."
+  );
+  return;
+}
+
 Bot.sendMessage("⏳ *Downloading media... Please wait!*");
 
-let customApi = Bot.getProperty("API_URL");
+let sep = apiUrl.indexOf("?") === -1 ? "?url=" : "&url=";
+let fullUrl = apiUrl + sep + encodeURIComponent(targetUrl);
 
-if (customApi) {
-  let endpoint = customApi + (customApi.indexOf("?") === -1 ? "?url=" : "&url=") + encodeURIComponent(targetUrl);
-  HTTP.get({
-    url: endpoint,
-    success: "_on_download",
-    error: "_on_error"
-  });
-} else {
-  // Built-in high-speed native download engine
-  User.setProperty("target_ig_url", targetUrl, "string");
-  HTTP.get({
-    url: "https://saveinsta.to/en/video",
-    headers: {
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-    },
-    success: "_saveinsta_token",
-    error: "_on_error"
-  });
-}
+HTTP.get({
+  url: fullUrl,
+  success: "_on_download",
+  error: "_on_error"
+});
