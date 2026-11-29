@@ -4,6 +4,14 @@
   need_reply: false
 CMD*/
 
+// Never run fallback on HTTP callbacks or internal system events
+if (typeof content !== "undefined" && content !== null) {
+  return;
+}
+if (typeof http_status !== "undefined" && http_status !== null) {
+  return;
+}
+
 if (!message) {
   return;
 }
@@ -70,8 +78,8 @@ if (customApi && customApi !== "default" && customApi !== "builtin") {
   let sep = customApi.indexOf("?") === -1 ? "?url=" : "&url=";
   HTTP.get({
     url: customApi + sep + encodeURIComponent(cleanUrl),
-    success: "_on_download",
-    error: "_on_error"
+    success: "/on_download",
+    error: "/on_error"
   });
 } else {
   HTTP.post({
@@ -85,7 +93,7 @@ if (customApi && customApi !== "default" && customApi !== "builtin") {
       "x-requested-with": "XMLHttpRequest"
     },
     body: "q=" + encodeURIComponent(cleanUrl) + "&t=media&lang=en",
-    success: "_on_download",
-    error: "_on_error"
+    success: "/on_download",
+    error: "/on_error"
   });
 }

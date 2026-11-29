@@ -1,8 +1,16 @@
 /*CMD
-  command: _on_download
+  command: /on_download
   help: Handle Instagram download response
   need_reply: false
 CMD*/
+
+if (typeof http_status !== "undefined" && http_status !== null) {
+  var status = Number(http_status);
+  if (status < 200 || status >= 300) {
+    Bot.sendMessage("❌ Instagram service returned error status: " + status + ". Please try again.");
+    return;
+  }
+}
 
 if (!content) {
   Bot.sendMessage("❌ Empty response from Instagram server. Please try again.");
@@ -28,7 +36,7 @@ try {
   return;
 }
 
-// Check if error / private message
+// Check if error / private message from snapvideo
 if (data.mess) {
   var cleanMess = data.mess.replace(/<[^>]+>/g, " ").trim();
   Bot.sendMessage("❌ " + cleanMess);
@@ -69,7 +77,7 @@ if (!videoUrl && typeof data.data === "string") {
     }
   }
 
-  // Fallback: any direct snapcdn download URL
+  // Fallback: any direct dl.snapcdn.app download URL
   if (!videoUrl && !photoUrl) {
     var cdnMatch = html.match(/href=["'](https?:\/\/dl\.snapcdn\.app\/get\?[^"']+)["']/i);
     if (cdnMatch) {

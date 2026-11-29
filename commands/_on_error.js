@@ -1,5 +1,5 @@
 /*CMD
-  command: _on_error
+  command: /on_error
   help: Handle network error
   need_reply: false
 CMD*/
